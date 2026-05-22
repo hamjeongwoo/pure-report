@@ -6,6 +6,7 @@ class DesignerApp {
     this.commands = new CommandManager();
     this.bindingEngine = new BindingEngine();
     this.selectedId = null;
+    this.selectedIds = new Set();
     this.clipboardComponent = null;
     this.zoom = 1;
     this.gridSize = 10;
@@ -66,7 +67,7 @@ class DesignerApp {
     document.getElementById("loadJsonBtn").addEventListener("click", () => {
       try {
         this.model = new ReportModel(JSON.parse(this.jsonText.value));
-        this.selectedId = null;
+        this.clearSelection();
         this.render();
         this.jsonDialog.close();
       } catch (error) {
@@ -89,6 +90,7 @@ class DesignerApp {
     document.getElementById("togglePropertyPanelBtn").addEventListener("click", () => this.togglePropertyPanel());
     document.getElementById("zoomInBtn").addEventListener("click", () => this.setZoom(this.zoom + 0.1));
     document.getElementById("zoomOutBtn").addEventListener("click", () => this.setZoom(this.zoom - 0.1));
+    document.getElementById("previewBtn").addEventListener("click", () => this.openPreview());
 
     document.getElementById("snapToggle").addEventListener("change", (event) => {
       this.snapToGrid = event.target.checked;
@@ -132,13 +134,13 @@ class DesignerApp {
         do: () => this.model.addComponent(component),
         undo: () => this.model.removeComponent(component.id)
       });
-      this.selectedId = component.id;
+      this.selectSingle(component.id);
       this.render();
     });
 
     this.canvas.addEventListener("pointerdown", (event) => {
       if (event.target === this.canvas) {
-        this.selectedId = null;
+        this.clearSelection();
         this.render();
       }
     });
@@ -164,6 +166,14 @@ class DesignerApp {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "c") {
         event.preventDefault();
         this.copySelected();
+      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        this.commands.undo();
+        this.render();
+      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "y") {
+        event.preventDefault();
+        this.commands.redo();
+        this.render();
       } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "v") {
         event.preventDefault();
         this.pasteComponent();
@@ -237,9 +247,11 @@ class DesignerApp {
         const element = component.render(this.bindingEngine);
         element.classList.add("designer-component");
         this.applyBandOffset(element, componentData);
-        if (componentData.id === this.selectedId) {
+        if (this.isSelected(componentData.id)) {
           element.classList.add("selected");
-          element.appendChild(this.createResizeHandle(componentData));
+          if (this.selectedIds.size === 1) {
+            element.appendChild(this.createResizeHandle(componentData));
+          }
         }
         element.addEventListener("pointerdown", (event) => this.startMove(event, componentData));
         this.canvas.appendChild(element);
@@ -255,6 +267,11 @@ class DesignerApp {
   renderPropertyPanel() {
     const component = this.model.getComponent(this.selectedId);
     this.propertyForm.innerHTML = "";
+
+    if (this.selectedIds.size > 1) {
+      this.renderMultiPropertyPanel();
+      return;
+    }
 
     if (!component) {
       this.propertyForm.innerHTML = '<p class="empty-state">컴포넌트를 선택하세요.</p>';
@@ -282,6 +299,58 @@ class DesignerApp {
       this.addPropertyControl("headerBackgroundColor", "Header Background", component.props.headerStyle?.backgroundColor || "#eef2f7", "color");
       this.addPropertyControl("cellBackgroundColor", "Cell Background", component.props.cellStyle?.backgroundColor || "#ffffff", "color");
     }
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "wide";
+    deleteButton.textContent = "삭제";
+    deleteButton.addEventListener("click", () => this.deleteSelected());
+    this.propertyForm.appendChild(deleteButton);
+  }
+
+  renderMultiPropertyPanel() {
+    const components = this.getSelectedComponents();
+    const summary = document.createElement("div");
+    summary.className = "component-summary";
+    summary.innerHTML = `
+      <strong>다중 선택</strong>
+      <span>${components.length}개 컴포넌트 공통 속성 편집</span>
+    `;
+    this.propertyForm.appendChild(summary);
+
+    const mixed = "mixed";
+    const first = components[0];
+    const sameValue = (resolver) => {
+      const value = resolver(first);
+      return components.every((component) => String(resolver(component)) === String(value)) ? value : mixed;
+    };
+
+    this.addPropertyControl("bandId", "Band", sameValue((component) => component.bandId || ""), "select", false, [
+      mixed,
+      "",
+      ...(this.model.template.bands || []).map((band) => band.id)
+    ]);
+    this.addPropertyControl("x", "X", sameValue((component) => component.x), "number");
+    this.addPropertyControl("y", "Y", sameValue((component) => component.y), "number");
+    this.addPropertyControl("width", "Width", sameValue((component) => component.width), "number");
+    this.addPropertyControl("height", "Height", sameValue((component) => component.height), "number");
+    this.addPropertyControl("zIndex", "Z Index", sameValue((component) => component.zIndex), "number");
+    this.addPropertyControl("fontFamily", "Font Family", sameValue((component) => component.style.fontFamily), "select", false, [
+      mixed,
+      "Arial",
+      "Verdana",
+      "Georgia",
+      "Courier New",
+      "Times New Roman"
+    ]);
+    this.addPropertyControl("fontSize", "Font Size", sameValue((component) => component.style.fontSize), "number");
+    this.addPropertyControl("fontWeight", "Font Weight", sameValue((component) => component.style.fontWeight), "select", false, [mixed, "400", "500", "700"]);
+    this.addPropertyControl("color", "Color", sameValue((component) => component.style.color), "color");
+    this.addPropertyControl("backgroundColor", "Background", sameValue((component) => component.style.backgroundColor), "color");
+    this.addPropertyControl("border", "Border", sameValue((component) => component.style.border), "text");
+    this.addPropertyControl("textAlign", "Text Align", sameValue((component) => component.style.textAlign), "select", false, [mixed, "left", "center", "right"]);
+    this.addPropertyControl("verticalAlign", "Vertical Align", sameValue((component) => component.style.verticalAlign), "select", false, [mixed, "top", "middle", "bottom"]);
+    this.addPropertyControl("padding", "Padding", sameValue((component) => component.style.padding), "number");
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
@@ -426,7 +495,8 @@ class DesignerApp {
     } else {
       control = document.createElement("input");
       control.type = type;
-      control.value = type === "color" ? this.toColorValue(value) : value ?? "";
+      control.value = value === "mixed" ? "" : type === "color" ? this.toColorValue(value) : value ?? "";
+      if (value === "mixed") control.placeholder = "mixed";
       control.readOnly = readonly;
     }
 
@@ -522,17 +592,21 @@ class DesignerApp {
   }
 
   updateProperty(key, value) {
-    const component = this.model.getComponent(this.selectedId);
-    if (!component) return;
+    if (value === "mixed") return;
+    const components = this.getSelectedComponents();
+    if (components.length === 0) return;
 
-    const before = this.clone(component);
-    const applied = this.applyProperty(component, key, value);
+    const before = this.clone(components);
+    const applied = components.every((component) => this.applyProperty(component, key, value));
     if (!applied) {
-      Object.assign(component, before);
+      before.forEach((snapshot) => {
+        const component = this.model.getComponent(snapshot.id);
+        if (component) Object.assign(component, snapshot);
+      });
       this.render();
       return;
     }
-    this.commitSnapshot(component, before);
+    this.commitComponentsSnapshot(components, before);
   }
 
   applyProperty(component, key, value) {
@@ -576,15 +650,34 @@ class DesignerApp {
     this.render();
   }
 
-  deleteSelected() {
-    const removed = this.model.getComponent(this.selectedId);
-    if (!removed) return;
-    const snapshot = this.clone(removed);
+  commitComponentsSnapshot(components, before) {
+    const after = this.clone(components);
     this.commands.execute({
-      do: () => this.model.removeComponent(snapshot.id),
-      undo: () => this.model.addComponent(this.clone(snapshot))
+      do: () => {
+        after.forEach((snapshot) => {
+          const component = this.model.getComponent(snapshot.id);
+          if (component) Object.assign(component, this.clone(snapshot));
+        });
+      },
+      undo: () => {
+        before.forEach((snapshot) => {
+          const component = this.model.getComponent(snapshot.id);
+          if (component) Object.assign(component, this.clone(snapshot));
+        });
+      }
     });
-    this.selectedId = null;
+    this.render();
+  }
+
+  deleteSelected() {
+    const removed = this.getSelectedComponents();
+    if (removed.length === 0) return;
+    const snapshots = this.clone(removed);
+    this.commands.execute({
+      do: () => snapshots.forEach((snapshot) => this.model.removeComponent(snapshot.id)),
+      undo: () => snapshots.forEach((snapshot) => this.model.addComponent(this.clone(snapshot)))
+    });
+    this.clearSelection();
     this.render();
   }
 
@@ -607,37 +700,48 @@ class DesignerApp {
       do: () => this.model.addComponent(component),
       undo: () => this.model.removeComponent(component.id)
     });
-    this.selectedId = component.id;
+    this.selectSingle(component.id);
     this.render();
   }
 
   moveSelectedByKey(key, amount) {
-    const component = this.model.getComponent(this.selectedId);
-    if (!component) return;
-    const before = this.clone(component);
+    const components = this.getSelectedComponents();
+    if (components.length === 0) return;
+    const before = this.clone(components);
 
-    if (key === "ArrowLeft") component.x -= amount;
-    if (key === "ArrowRight") component.x += amount;
-    if (key === "ArrowUp") component.y -= amount;
-    if (key === "ArrowDown") component.y += amount;
+    components.forEach((component) => {
+      if (key === "ArrowLeft") component.x -= amount;
+      if (key === "ArrowRight") component.x += amount;
+      if (key === "ArrowUp") component.y -= amount;
+      if (key === "ArrowDown") component.y += amount;
 
-    component.x = Math.max(0, this.snapToGrid && amount > 1 ? this.applySnap(component.x) : component.x);
-    component.y = Math.max(0, this.snapToGrid && amount > 1 ? this.applySnap(component.y) : component.y);
-    this.commitSnapshot(component, before);
+      component.x = Math.max(0, this.snapToGrid && amount > 1 ? this.applySnap(component.x) : component.x);
+      component.y = Math.max(0, this.snapToGrid && amount > 1 ? this.applySnap(component.y) : component.y);
+    });
+    this.commitComponentsSnapshot(components, before);
   }
 
   changeZIndex(delta) {
-    const component = this.model.getComponent(this.selectedId);
-    if (!component) return;
-    const before = this.clone(component);
-    component.zIndex = Math.max(0, NumberUtil.toNumber(component.zIndex, 0) + delta);
-    this.commitSnapshot(component, before);
+    const components = this.getSelectedComponents();
+    if (components.length === 0) return;
+    const before = this.clone(components);
+    components.forEach((component) => {
+      component.zIndex = Math.max(0, NumberUtil.toNumber(component.zIndex, 0) + delta);
+    });
+    this.commitComponentsSnapshot(components, before);
   }
 
   startMove(event, component) {
     if (event.target.classList.contains("resize-handle")) return;
     event.stopPropagation();
-    this.selectedId = component.id;
+    if (event.ctrlKey || event.metaKey) {
+      this.toggleSelection(component.id);
+      this.render();
+      return;
+    }
+    if (!this.isSelected(component.id)) {
+      this.selectSingle(component.id);
+    }
     const before = this.clone(component);
     const start = { pointerX: event.clientX, pointerY: event.clientY, x: component.x, y: component.y };
 
@@ -754,6 +858,18 @@ class DesignerApp {
     this.shell.classList.toggle("property-collapsed");
   }
 
+  openPreview() {
+    let data = {};
+    try {
+      data = JSON.parse(this.sampleDataInput.value || "{}");
+    } catch (error) {
+      alert(`샘플 JSON을 확인하세요.\n${error.message}`);
+      return;
+    }
+
+    ViewerPopup.open(this.clone(this.model.template), data);
+  }
+
   getPropertyPanelWidth() {
     const value = getComputedStyle(this.shell).getPropertyValue("--property-panel-width");
     return NumberUtil.toNumber(String(value).replace("px", ""), 420);
@@ -761,6 +877,36 @@ class DesignerApp {
 
   getEffectiveTableColumns(component) {
     return new TableComponent(component).getEffectiveColumns(component.props.columns || []);
+  }
+
+  selectSingle(componentId) {
+    this.selectedId = componentId;
+    this.selectedIds = new Set(componentId ? [componentId] : []);
+  }
+
+  toggleSelection(componentId) {
+    if (this.selectedIds.has(componentId)) {
+      this.selectedIds.delete(componentId);
+      this.selectedId = Array.from(this.selectedIds).at(-1) || null;
+      return;
+    }
+    this.selectedIds.add(componentId);
+    this.selectedId = componentId;
+  }
+
+  clearSelection() {
+    this.selectedId = null;
+    this.selectedIds.clear();
+  }
+
+  isSelected(componentId) {
+    return this.selectedIds.has(componentId);
+  }
+
+  getSelectedComponents() {
+    return Array.from(this.selectedIds)
+      .map((id) => this.model.getComponent(id))
+      .filter(Boolean);
   }
 
   applySnap(value) {

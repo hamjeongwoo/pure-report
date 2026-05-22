@@ -56,6 +56,32 @@
   padding: 32px;
 }
 
+body.preview-mode.preview-controls-hidden .app-header,
+body.preview-mode.preview-controls-hidden .parameter-panel,
+body.preview-mode.preview-controls-hidden .viewer-inputs {
+  display: none;
+}
+
+body.preview-mode.preview-controls-hidden .viewer-workspace {
+  min-height: 100vh;
+  padding-top: 24px;
+}
+
+.preview-controls-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  border: 1px solid #1f2937;
+  background: #111827;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+}
+
+body:not(.preview-mode) .preview-controls-toggle {
+  display: none;
+}
+
 .viewer-zoom {
   width: max-content;
   transform-origin: top center;
@@ -105,6 +131,7 @@
   .app-header,
   .viewer-inputs,
   .parameter-panel,
+  .preview-controls-toggle,
   .viewer-status {
     display: none;
   }

@@ -13,6 +13,19 @@
 - [x] 2페이지 패키지 샘플 `samples/sample-package.json` 추가
 - [x] Report Package 설명 문서 `docs/report-package.md` 추가
 
+## 이번 변경: Designer 사용성 개선
+
+- [x] `Ctrl + Z` 되돌리기 단축키 추가
+- [x] `Ctrl + Y` 앞으로 되돌리기 단축키 추가
+- [x] `Ctrl + 컴포넌트 선택` 다중 선택 추가
+- [x] 다중 선택 상태에서 공통 속성 일괄 적용 추가
+- [x] Viewer popup preview 기능 추가
+- [x] Designer Preview 버튼 추가
+- [x] Designer Preview 버튼과 Viewer popup preview 연결
+- [x] Preview popup에서 Viewer 상단 옵션 영역 기본 숨김 처리
+- [x] Preview popup 옵션 보기/숨기기 토글 추가
+- [x] Preview popup 기본 상태에서 샘플 로드/렌더링/줌/인쇄 버튼 숨김 처리
+
 ## 기준
 
 - simple is best를 유지한다.

@@ -321,14 +321,42 @@ class ViewerApp {
     this.parameterPanel = document.getElementById("parameterPanel");
     this.viewerZoom = document.getElementById("viewerZoom");
     this.status = document.getElementById("viewerStatus");
+    this.previewControlsToggle = document.getElementById("previewControlsToggle");
     this.zoom = 1;
   }
 
   async start() {
+    this.applyPreviewMode();
     this.bindEvents();
-    await this.loadSample();
+    await this.loadInitialData();
     this.renderParameterInputs();
     this.render();
+  }
+
+  applyPreviewMode() {
+    if (!ViewerPopup.isPreviewMode()) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const showControls = params.get("controls") === "1";
+    document.body.classList.add("preview-mode");
+    document.body.classList.toggle("preview-controls-hidden", !showControls);
+
+    if (this.previewControlsToggle) {
+      this.previewControlsToggle.hidden = false;
+      this.updatePreviewControlsToggleText();
+    }
+  }
+
+  async loadInitialData() {
+    if (ViewerPopup.hasPreviewPayload()) {
+      const payload = ViewerPopup.readPreviewPayload();
+      this.templateInput.value = JSON.stringify(payload.template || {}, null, 2);
+      this.dataInput.value = JSON.stringify(payload.data || {}, null, 2);
+      this.showStatus("프리뷰 데이터를 로드했습니다.", false);
+      return;
+    }
+
+    await this.loadSample();
   }
 
   bindEvents() {
@@ -342,6 +370,18 @@ class ViewerApp {
     document.getElementById("viewerZoomInBtn").addEventListener("click", () => this.setZoom(this.zoom + 0.1));
     document.getElementById("viewerZoomOutBtn").addEventListener("click", () => this.setZoom(this.zoom - 0.1));
     this.templateInput.addEventListener("change", () => this.renderParameterInputs());
+    this.previewControlsToggle?.addEventListener("click", () => this.togglePreviewControls());
+  }
+
+  togglePreviewControls() {
+    document.body.classList.toggle("preview-controls-hidden");
+    this.updatePreviewControlsToggleText();
+  }
+
+  updatePreviewControlsToggleText() {
+    if (!this.previewControlsToggle) return;
+    const isHidden = document.body.classList.contains("preview-controls-hidden");
+    this.previewControlsToggle.textContent = isHidden ? "옵션 보기" : "옵션 숨기기";
   }
 
   async loadSample() {
@@ -480,4 +520,41 @@ class ViewerApp {
   }
 }
 
-new ViewerApp().start();
+class ViewerPopup {
+  static get storageKey() {
+    return "pure-report-preview";
+  }
+
+  static open(template, data, options = {}) {
+    const payload = {
+      template,
+      data,
+      createdAt: new Date().toISOString()
+    };
+    localStorage.setItem(ViewerPopup.storageKey, JSON.stringify(payload));
+    const controls = options.showControls ? "1" : "0";
+    window.open(`./viewer.html?preview=1&popup=1&controls=${controls}`, "pureReportPreview", "width=1200,height=900,noopener");
+  }
+
+  static isPreviewMode() {
+    return new URLSearchParams(window.location.search).get("preview") === "1";
+  }
+
+  static hasPreviewPayload() {
+    return ViewerPopup.isPreviewMode() && Boolean(localStorage.getItem(ViewerPopup.storageKey));
+  }
+
+  static readPreviewPayload() {
+    try {
+      return JSON.parse(localStorage.getItem(ViewerPopup.storageKey) || "{}");
+    } catch {
+      return {};
+    }
+  }
+}
+
+window.ViewerPopup = ViewerPopup;
+
+if (document.getElementById("viewerPage") && document.getElementById("templateInput")) {
+  new ViewerApp().start();
+}
