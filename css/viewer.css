@@ -1,0 +1,139 @@
+.viewer-shell {
+  min-height: 100vh;
+}
+
+.viewer-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+}
+
+.parameter-panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+}
+
+.parameter-panel:empty {
+  display: none;
+}
+
+.parameter-panel label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.parameter-panel input {
+  width: 180px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 8px;
+}
+
+.viewer-inputs label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.viewer-inputs textarea {
+  height: 220px;
+}
+
+.viewer-workspace {
+  display: flex;
+  justify-content: center;
+  padding: 32px;
+}
+
+.viewer-zoom {
+  width: max-content;
+  transform-origin: top center;
+}
+
+.viewer-page {
+  box-shadow: var(--page-shadow);
+  margin-bottom: 24px;
+}
+
+.viewer-status {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  max-width: 520px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #111827;
+  color: #ffffff;
+  font-size: 13px;
+  display: none;
+}
+
+.viewer-status.visible {
+  display: block;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .viewer-shell {
+    min-height: 0;
+  }
+
+  .app-header,
+  .viewer-inputs,
+  .parameter-panel,
+  .viewer-status {
+    display: none;
+  }
+
+  .viewer-workspace {
+    display: block;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+  }
+
+  .report-page {
+    width: 210mm !important;
+    height: 297mm !important;
+    box-shadow: none;
+    margin: 0;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .report-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .viewer-zoom {
+    display: block;
+    width: auto;
+    transform: none !important;
+  }
+}

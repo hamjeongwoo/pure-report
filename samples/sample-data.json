@@ -1,0 +1,34 @@
+{
+  "customer": {
+    "name": "Pure Security",
+    "manager": "Hong Gil-dong",
+    "email": "security@example.com"
+  },
+  "order": {
+    "reportNo": "EV-2026-0001",
+    "createdAt": "2026-05-22",
+    "totalAmount": 4320000
+  },
+  "items": [
+    { "category": "Endpoint", "productName": "Endpoint Evidence", "quantity": 2, "amount": 420000 },
+    { "category": "Endpoint", "productName": "Endpoint Timeline", "quantity": 1, "amount": 260000 },
+    { "category": "Endpoint", "productName": "Malware Trace", "quantity": 2, "amount": 310000 },
+    { "category": "Endpoint", "productName": "Process Snapshot", "quantity": 3, "amount": 150000 },
+    { "category": "Endpoint", "productName": "Registry Evidence", "quantity": 1, "amount": 190000 },
+    { "category": "Network", "productName": "Network Evidence", "quantity": 1, "amount": 360000 },
+    { "category": "Network", "productName": "Packet Summary", "quantity": 4, "amount": 95000 },
+    { "category": "Network", "productName": "Firewall Event", "quantity": 3, "amount": 120000 },
+    { "category": "Network", "productName": "Proxy Access Log", "quantity": 2, "amount": 175000 },
+    { "category": "Network", "productName": "DNS Lookup Evidence", "quantity": 5, "amount": 45000 },
+    { "category": "Cloud", "productName": "Cloud Audit Log", "quantity": 3, "amount": 180000 },
+    { "category": "Cloud", "productName": "Object Access History", "quantity": 2, "amount": 210000 },
+    { "category": "Cloud", "productName": "IAM Change Evidence", "quantity": 1, "amount": 240000 },
+    { "category": "Cloud", "productName": "Container Event", "quantity": 3, "amount": 160000 },
+    { "category": "Cloud", "productName": "Storage Snapshot", "quantity": 2, "amount": 130000 },
+    { "category": "Application", "productName": "Application Login Log", "quantity": 4, "amount": 110000 },
+    { "category": "Application", "productName": "API Access Trace", "quantity": 3, "amount": 145000 },
+    { "category": "Application", "productName": "Database Query Evidence", "quantity": 2, "amount": 230000 },
+    { "category": "Application", "productName": "Session Replay Metadata", "quantity": 1, "amount": 280000 },
+    { "category": "Application", "productName": "Privilege Change Evidence", "quantity": 2, "amount": 195000 }
+  ]
+}

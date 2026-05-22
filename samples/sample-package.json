@@ -1,0 +1,324 @@
+{
+  "version": "1.0.0",
+  "type": "reportPackage",
+  "name": "Static Two Page Report Package",
+  "parameters": {
+    "reportTitle": "Security Evidence Report"
+  },
+  "templates": [
+    {
+      "id": "cover-page",
+      "name": "Cover Page",
+      "data": {
+        "customer": {
+          "name": "Acme Security"
+        },
+        "report": {
+          "date": "2026-05-22",
+          "owner": "Security Team"
+        }
+      },
+      "template": {
+        "version": "1.0.0",
+        "name": "Cover Page",
+        "page": {
+          "size": "A4",
+          "orientation": "portrait",
+          "unit": "px",
+          "width": 794,
+          "height": 1123,
+          "margin": {
+            "top": 40,
+            "right": 40,
+            "bottom": 40,
+            "left": 40
+          }
+        },
+        "bands": [],
+        "components": [
+          {
+            "id": "cover-box",
+            "type": "rectangle",
+            "name": "Cover Box",
+            "x": 72,
+            "y": 96,
+            "width": 650,
+            "height": 720,
+            "zIndex": 1,
+            "style": {
+              "backgroundColor": "#f8fafc",
+              "border": "1px solid #cbd5e1"
+            },
+            "binding": {
+              "expression": "",
+              "visibleWhen": "",
+              "format": ""
+            },
+            "props": {}
+          },
+          {
+            "id": "cover-title",
+            "type": "text",
+            "name": "Cover Title",
+            "x": 112,
+            "y": 150,
+            "width": 570,
+            "height": 72,
+            "zIndex": 2,
+            "style": {
+              "fontFamily": "Arial",
+              "fontSize": 30,
+              "fontWeight": "700",
+              "color": "#111827",
+              "backgroundColor": "transparent",
+              "border": "none",
+              "textAlign": "center",
+              "verticalAlign": "middle",
+              "padding": 6,
+              "margin": 0
+            },
+            "binding": {
+              "expression": "",
+              "visibleWhen": "",
+              "format": ""
+            },
+            "props": {
+              "text": "${parameters.reportTitle}"
+            }
+          },
+          {
+            "id": "cover-customer",
+            "type": "dataField",
+            "name": "Customer Name",
+            "x": 170,
+            "y": 292,
+            "width": 455,
+            "height": 42,
+            "zIndex": 2,
+            "style": {
+              "fontFamily": "Arial",
+              "fontSize": 20,
+              "fontWeight": "700",
+              "color": "#0f172a",
+              "backgroundColor": "#ffffff",
+              "border": "1px solid #e5e7eb",
+              "textAlign": "center",
+              "verticalAlign": "middle",
+              "padding": 6,
+              "margin": 0
+            },
+            "binding": {
+              "expression": "${customer.name}",
+              "visibleWhen": "",
+              "format": ""
+            },
+            "props": {}
+          },
+          {
+            "id": "cover-date",
+            "type": "text",
+            "name": "Report Date",
+            "x": 220,
+            "y": 370,
+            "width": 355,
+            "height": 36,
+            "zIndex": 2,
+            "style": {
+              "fontFamily": "Arial",
+              "fontSize": 15,
+              "fontWeight": "400",
+              "color": "#475569",
+              "backgroundColor": "transparent",
+              "border": "none",
+              "textAlign": "center",
+              "verticalAlign": "middle",
+              "padding": 4,
+              "margin": 0
+            },
+            "binding": {
+              "expression": "",
+              "visibleWhen": "",
+              "format": ""
+            },
+            "props": {
+              "text": "작성일: ${report.date} / 담당: ${report.owner}"
+            }
+          }
+        ],
+        "styles": {},
+        "dataSource": {
+          "type": "json"
+        },
+        "parameters": {},
+        "variables": {}
+      }
+    },
+    {
+      "id": "summary-page",
+      "name": "Summary Page",
+      "data": {
+        "items": [
+          {
+            "category": "Network",
+            "title": "Firewall policy reviewed",
+            "result": "Pass"
+          },
+          {
+            "category": "Endpoint",
+            "title": "EDR alert evidence attached",
+            "result": "Pass"
+          },
+          {
+            "category": "Account",
+            "title": "Dormant accounts checked",
+            "result": "Review"
+          }
+        ]
+      },
+      "template": {
+        "version": "1.0.0",
+        "name": "Summary Page",
+        "page": {
+          "size": "A4",
+          "orientation": "portrait",
+          "unit": "px",
+          "width": 794,
+          "height": 1123,
+          "margin": {
+            "top": 40,
+            "right": 40,
+            "bottom": 40,
+            "left": 40
+          }
+        },
+        "bands": [],
+        "components": [
+          {
+            "id": "summary-title",
+            "type": "text",
+            "name": "Summary Title",
+            "x": 64,
+            "y": 58,
+            "width": 640,
+            "height": 46,
+            "zIndex": 1,
+            "style": {
+              "fontFamily": "Arial",
+              "fontSize": 24,
+              "fontWeight": "700",
+              "color": "#111827",
+              "backgroundColor": "transparent",
+              "border": "none",
+              "textAlign": "left",
+              "verticalAlign": "middle",
+              "padding": 4,
+              "margin": 0
+            },
+            "binding": {
+              "expression": "",
+              "visibleWhen": "",
+              "format": ""
+            },
+            "props": {
+              "text": "Evidence Summary"
+            }
+          },
+          {
+            "id": "summary-table",
+            "type": "table",
+            "name": "Summary Table",
+            "x": 64,
+            "y": 130,
+            "width": 650,
+            "height": 260,
+            "zIndex": 2,
+            "style": {
+              "fontFamily": "Arial",
+              "fontSize": 13,
+              "fontWeight": "400",
+              "color": "#111827",
+              "backgroundColor": "#ffffff",
+              "border": "1px solid #cbd5e1",
+              "textAlign": "left",
+              "verticalAlign": "top",
+              "padding": 0,
+              "margin": 0
+            },
+            "binding": {
+              "expression": "${items[]}",
+              "visibleWhen": "",
+              "format": ""
+            },
+            "props": {
+              "columns": [
+                {
+                  "label": "Category",
+                  "field": "category",
+                  "width": 150,
+                  "fixed": true
+                },
+                {
+                  "label": "Evidence",
+                  "field": "title",
+                  "width": 360,
+                  "fixed": false
+                },
+                {
+                  "label": "Result",
+                  "field": "result",
+                  "width": 140,
+                  "fixed": false
+                }
+              ],
+              "headerStyle": {
+                "backgroundColor": "#e2e8f0",
+                "color": "#111827",
+                "fontWeight": "700"
+              },
+              "cellStyle": {
+                "backgroundColor": "#ffffff",
+                "color": "#111827"
+              }
+            }
+          },
+          {
+            "id": "summary-page-number",
+            "type": "pageNumber",
+            "name": "Page Number",
+            "x": 580,
+            "y": 1036,
+            "width": 140,
+            "height": 26,
+            "zIndex": 3,
+            "style": {
+              "fontFamily": "Arial",
+              "fontSize": 12,
+              "fontWeight": "400",
+              "color": "#64748b",
+              "backgroundColor": "transparent",
+              "border": "none",
+              "textAlign": "right",
+              "verticalAlign": "middle",
+              "padding": 4,
+              "margin": 0
+            },
+            "binding": {
+              "expression": "",
+              "visibleWhen": "",
+              "format": ""
+            },
+            "props": {
+              "text": "Page"
+            }
+          }
+        ],
+        "styles": {},
+        "dataSource": {
+          "type": "json"
+        },
+        "parameters": {},
+        "variables": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pure Report Designer</title>
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/designer.css">
+  </head>
+  <body>
+    <div id="designerShell" class="app-shell designer-shell">
+      <header class="app-header">
+        <div>
+          <strong>Pure Report Designer</strong>
+          <span class="muted">MVP</span>
+        </div>
+        <div class="toolbar">
+          <button id="undoBtn" type="button">Undo</button>
+          <button id="redoBtn" type="button">Redo</button>
+          <button id="bringForwardBtn" type="button">앞으로</button>
+          <button id="sendBackwardBtn" type="button">뒤로</button>
+          <button id="togglePropertyPanelBtn" type="button">속성 패널</button>
+          <label class="toolbar-check">
+            <input id="snapToggle" type="checkbox" checked>
+            Snap
+          </label>
+          <label class="toolbar-number">
+            Grid
+            <input id="gridSizeInput" type="number" value="10" min="1" max="100">
+          </label>
+          <button id="zoomOutBtn" type="button">-</button>
+          <span id="zoomLabel">100%</span>
+          <button id="zoomInBtn" type="button">+</button>
+          <button id="exportBtn" type="button">JSON Export</button>
+          <button id="importBtn" type="button">JSON Import</button>
+        </div>
+      </header>
+
+      <aside class="palette-panel">
+        <h2>컴포넌트</h2>
+        <button class="tool-button" draggable="true" data-type="text">Text</button>
+        <button class="tool-button" draggable="true" data-type="dataField">Data Field</button>
+        <button class="tool-button" draggable="true" data-type="rectangle">Rectangle</button>
+        <button class="tool-button" draggable="true" data-type="table">Table</button>
+        <button class="tool-button" draggable="true" data-type="line">Line</button>
+        <button class="tool-button" draggable="true" data-type="image">Image</button>
+        <button class="tool-button" draggable="true" data-type="dateTime">Date / Time</button>
+        <button class="tool-button" draggable="true" data-type="pageNumber">Page Number</button>
+
+        <h2>데이터</h2>
+        <textarea id="sampleDataInput" spellcheck="false"></textarea>
+        <button id="applyDataBtn" type="button">필드 갱신</button>
+        <div id="fieldList" class="field-list"></div>
+      </aside>
+
+      <main class="designer-workspace">
+        <div class="ruler top-ruler"></div>
+        <div class="ruler left-ruler"></div>
+        <div id="canvasScroller" class="canvas-scroller">
+          <div id="canvasZoom" class="canvas-zoom">
+            <section id="reportCanvas" class="report-page designer-page"></section>
+          </div>
+        </div>
+      </main>
+
+      <div id="propertyResizer" class="property-resizer" title="속성 패널 폭 조절"></div>
+
+      <aside class="property-panel">
+        <h2>속성</h2>
+        <form id="propertyForm" class="property-form">
+          <p class="empty-state">컴포넌트를 선택하세요.</p>
+        </form>
+      </aside>
+    </div>
+
+    <dialog id="jsonDialog">
+      <form method="dialog" class="json-dialog">
+        <h2>Report Template JSON</h2>
+        <textarea id="jsonText" spellcheck="false"></textarea>
+        <div class="dialog-actions">
+          <button id="loadJsonBtn" type="button">적용</button>
+          <button type="submit">닫기</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./js/utils.js"></script>
+    <script src="./js/core.js"></script>
+    <script src="./js/components.js"></script>
+    <script src="./js/designer.js"></script>
+  </body>
+</html>

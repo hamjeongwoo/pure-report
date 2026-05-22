@@ -1,0 +1,481 @@
+{
+  "version": "1.0.0",
+  "name": "Security Evidence Report",
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "unit": "px",
+    "width": 794,
+    "height": 1123,
+    "margin": {
+      "top": 40,
+      "right": 40,
+      "bottom": 40,
+      "left": 40
+    }
+  },
+  "bands": [
+    {
+      "id": "band-title",
+      "type": "title",
+      "height": 90
+    },
+    {
+      "id": "band-page-header",
+      "type": "pageHeader",
+      "height": 70
+    },
+    {
+      "id": "band-detail",
+      "type": "detail",
+      "height": 38,
+      "dataBinding": "${items[]}",
+      "groupBy": "${category}",
+      "emptyPolicy": "message",
+      "emptyMessage": "표시할 증적 데이터가 없습니다."
+    },
+    {
+      "id": "band-group-header",
+      "type": "groupHeader",
+      "height": 34
+    },
+    {
+      "id": "band-group-footer",
+      "type": "groupFooter",
+      "height": 34
+    },
+    {
+      "id": "band-summary",
+      "type": "summary",
+      "height": 90
+    },
+    {
+      "id": "band-page-footer",
+      "type": "pageFooter",
+      "height": 50
+    }
+  ],
+  "components": [
+    {
+      "id": "cmp-title",
+      "type": "text",
+      "bandId": "band-title",
+      "name": "Report Title",
+      "x": 10,
+      "y": 10,
+      "width": 520,
+      "height": 50,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 28,
+        "fontWeight": "700",
+        "color": "#111111",
+        "backgroundColor": "transparent",
+        "border": "none",
+        "textAlign": "left",
+        "verticalAlign": "middle",
+        "padding": 4,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "text": "${parameters.reportTitle}"
+      }
+    },
+    {
+      "id": "cmp-customer",
+      "type": "dataField",
+      "bandId": "band-title",
+      "name": "Customer",
+      "x": 10,
+      "y": 58,
+      "width": 360,
+      "height": 24,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "color": "#111111",
+        "backgroundColor": "transparent",
+        "border": "none",
+        "textAlign": "left",
+        "verticalAlign": "middle",
+        "padding": 4,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "${customer.name}",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "placeholder": "${customer.name}"
+      }
+    },
+    {
+      "id": "cmp-header-product",
+      "type": "text",
+      "bandId": "band-page-header",
+      "name": "Product Header",
+      "x": 10,
+      "y": 28,
+      "width": 330,
+      "height": 32,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 14,
+        "fontWeight": "700",
+        "color": "#111111",
+        "backgroundColor": "#eef2f7",
+        "border": "1px solid #94a3b8",
+        "textAlign": "left",
+        "verticalAlign": "middle",
+        "padding": 6,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "text": "Product"
+      }
+    },
+    {
+      "id": "cmp-header-qty",
+      "type": "text",
+      "bandId": "band-page-header",
+      "name": "Qty Header",
+      "x": 340,
+      "y": 28,
+      "width": 120,
+      "height": 32,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 14,
+        "fontWeight": "700",
+        "color": "#111111",
+        "backgroundColor": "#eef2f7",
+        "border": "1px solid #94a3b8",
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "padding": 6,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "text": "Qty"
+      }
+    },
+    {
+      "id": "cmp-header-amount",
+      "type": "text",
+      "bandId": "band-page-header",
+      "name": "Amount Header",
+      "x": 460,
+      "y": 28,
+      "width": 250,
+      "height": 32,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 14,
+        "fontWeight": "700",
+        "color": "#111111",
+        "backgroundColor": "#eef2f7",
+        "border": "1px solid #94a3b8",
+        "textAlign": "right",
+        "verticalAlign": "middle",
+        "padding": 6,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "text": "Amount"
+      }
+    },
+    {
+      "id": "cmp-group-header",
+      "type": "text",
+      "bandId": "band-group-header",
+      "name": "Group Header",
+      "x": 10,
+      "y": 4,
+      "width": 700,
+      "height": 26,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 14,
+        "fontWeight": "700",
+        "color": "#111111",
+        "backgroundColor": "#f8fafc",
+        "border": "1px solid #cbd5e1",
+        "textAlign": "left",
+        "verticalAlign": "middle",
+        "padding": 6,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "text": "Category: ${groupKey}"
+      }
+    },
+    {
+      "id": "cmp-detail-product",
+      "type": "dataField",
+      "bandId": "band-detail",
+      "name": "Product",
+      "x": 10,
+      "y": 0,
+      "width": 330,
+      "height": 38,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 13,
+        "fontWeight": "400",
+        "color": "#111111",
+        "backgroundColor": "#ffffff",
+        "border": "1px solid #cbd5e1",
+        "textAlign": "left",
+        "verticalAlign": "middle",
+        "padding": 6,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "${productName}",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "placeholder": "${productName}"
+      }
+    },
+    {
+      "id": "cmp-detail-qty",
+      "type": "dataField",
+      "bandId": "band-detail",
+      "name": "Qty",
+      "x": 340,
+      "y": 0,
+      "width": 120,
+      "height": 38,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 13,
+        "fontWeight": "400",
+        "color": "#111111",
+        "backgroundColor": "#ffffff",
+        "border": "1px solid #cbd5e1",
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "padding": 6,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "${quantity}",
+        "visibleWhen": "",
+        "format": "number"
+      },
+      "props": {
+        "placeholder": "${quantity}"
+      }
+    },
+    {
+      "id": "cmp-detail-amount",
+      "type": "dataField",
+      "bandId": "band-detail",
+      "name": "Amount",
+      "x": 460,
+      "y": 0,
+      "width": 250,
+      "height": 38,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 13,
+        "fontWeight": "400",
+        "color": "#111111",
+        "backgroundColor": "#ffffff",
+        "border": "1px solid #cbd5e1",
+        "textAlign": "right",
+        "verticalAlign": "middle",
+        "padding": 6,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "${amount}",
+        "visibleWhen": "",
+        "format": "number"
+      },
+      "props": {
+        "placeholder": "${amount}"
+      }
+    },
+    {
+      "id": "cmp-group-footer",
+      "type": "text",
+      "bandId": "band-group-footer",
+      "name": "Group Footer",
+      "x": 10,
+      "y": 4,
+      "width": 700,
+      "height": 26,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 13,
+        "fontWeight": "700",
+        "color": "#111111",
+        "backgroundColor": "#ffffff",
+        "border": "1px solid #cbd5e1",
+        "textAlign": "right",
+        "verticalAlign": "middle",
+        "padding": 6,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "text": "${groupKey} subtotal: ${groupTotalAmount}"
+      }
+    },
+    {
+      "id": "cmp-summary-label",
+      "type": "text",
+      "bandId": "band-summary",
+      "name": "Total Label",
+      "x": 340,
+      "y": 18,
+      "width": 120,
+      "height": 32,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 15,
+        "fontWeight": "700",
+        "color": "#111111",
+        "backgroundColor": "transparent",
+        "border": "none",
+        "textAlign": "right",
+        "verticalAlign": "middle",
+        "padding": 6,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "text": "Total"
+      }
+    },
+    {
+      "id": "cmp-summary-total",
+      "type": "dataField",
+      "bandId": "band-summary",
+      "name": "Total Amount",
+      "x": 460,
+      "y": 18,
+      "width": 250,
+      "height": 32,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 15,
+        "fontWeight": "700",
+        "color": "#111111",
+        "backgroundColor": "transparent",
+        "border": "none",
+        "textAlign": "right",
+        "verticalAlign": "middle",
+        "padding": 6,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "${variables.totalAmount}",
+        "visibleWhen": "",
+        "format": "number"
+      },
+      "props": {
+        "placeholder": "${variables.totalAmount}"
+      }
+    },
+    {
+      "id": "cmp-footer-page",
+      "type": "pageNumber",
+      "bandId": "band-page-footer",
+      "name": "Page Number",
+      "x": 590,
+      "y": 10,
+      "width": 120,
+      "height": 28,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "color": "#6b7280",
+        "backgroundColor": "transparent",
+        "border": "none",
+        "textAlign": "right",
+        "verticalAlign": "middle",
+        "padding": 4,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "text": "Page 1"
+      }
+    }
+  ],
+  "styles": {},
+  "dataSource": {
+    "type": "json",
+    "samplePath": "samples/sample-data.json"
+  },
+  "parameters": {
+    "reportTitle": "Security Evidence Report"
+  },
+  "variables": {
+    "totalAmount": {
+      "type": "sum",
+      "expression": "${items[].amount}"
+    },
+    "itemCount": {
+      "type": "count",
+      "expression": "${items[]}"
+    }
+  }
+}

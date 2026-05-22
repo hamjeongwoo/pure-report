@@ -1,0 +1,156 @@
+{
+  "version": "1.0.0",
+  "name": "Simple Customer Report",
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "unit": "px",
+    "width": 794,
+    "height": 1123,
+    "margin": {
+      "top": 40,
+      "right": 40,
+      "bottom": 40,
+      "left": 40
+    }
+  },
+  "bands": [
+    {
+      "id": "band-title",
+      "type": "title",
+      "height": 120
+    },
+    {
+      "id": "band-detail",
+      "type": "detail",
+      "height": 700
+    }
+  ],
+  "components": [
+    {
+      "id": "simple-title",
+      "type": "text",
+      "name": "Title",
+      "x": 50,
+      "y": 40,
+      "width": 500,
+      "height": 48,
+      "zIndex": 1,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 26,
+        "fontWeight": "700",
+        "color": "#111111",
+        "backgroundColor": "transparent",
+        "border": "none",
+        "textAlign": "left",
+        "verticalAlign": "middle",
+        "padding": 4,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "text": "Customer Summary"
+      }
+    },
+    {
+      "id": "simple-line",
+      "type": "line",
+      "name": "Line",
+      "x": 50,
+      "y": 98,
+      "width": 690,
+      "height": 2,
+      "zIndex": 1,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "color": "#111111",
+        "backgroundColor": "#111111",
+        "border": "none",
+        "textAlign": "left",
+        "verticalAlign": "middle",
+        "padding": 0,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {}
+    },
+    {
+      "id": "simple-customer",
+      "type": "dataField",
+      "name": "Customer Name",
+      "x": 50,
+      "y": 130,
+      "width": 300,
+      "height": 36,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "color": "#111111",
+        "backgroundColor": "transparent",
+        "border": "none",
+        "textAlign": "left",
+        "verticalAlign": "middle",
+        "padding": 4,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "${customer.name}",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "placeholder": "${customer.name}"
+      }
+    },
+    {
+      "id": "simple-date",
+      "type": "dateTime",
+      "name": "Created Date",
+      "x": 560,
+      "y": 130,
+      "width": 180,
+      "height": 36,
+      "zIndex": 2,
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "color": "#111111",
+        "backgroundColor": "transparent",
+        "border": "none",
+        "textAlign": "right",
+        "verticalAlign": "middle",
+        "padding": 4,
+        "margin": 0
+      },
+      "binding": {
+        "expression": "",
+        "visibleWhen": "",
+        "format": ""
+      },
+      "props": {
+        "pattern": "YYYY-MM-DD"
+      }
+    }
+  ],
+  "styles": {},
+  "dataSource": {
+    "type": "json",
+    "samplePath": "samples/sample-data.json"
+  },
+  "parameters": {},
+  "variables": {}
+}

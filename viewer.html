@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pure Report Viewer</title>
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/viewer.css">
+  </head>
+  <body>
+    <div class="viewer-shell">
+      <header class="app-header">
+        <div>
+          <strong>Pure Report Viewer</strong>
+          <span class="muted">MVP</span>
+        </div>
+        <div class="toolbar">
+          <button id="loadSampleBtn" type="button">샘플 로드</button>
+          <button id="renderBtn" type="button">렌더링</button>
+          <button id="viewerZoomOutBtn" type="button">-</button>
+          <span id="viewerZoomLabel">100%</span>
+          <button id="viewerZoomInBtn" type="button">+</button>
+          <button id="printBtn" type="button">인쇄</button>
+        </div>
+      </header>
+
+      <section id="parameterPanel" class="parameter-panel"></section>
+
+      <section class="viewer-inputs">
+        <label>
+          Template JSON
+          <textarea id="templateInput" spellcheck="false"></textarea>
+        </label>
+        <label>
+          Data JSON
+          <textarea id="dataInput" spellcheck="false"></textarea>
+        </label>
+      </section>
+
+      <main id="viewerWorkspace" class="viewer-workspace">
+        <div id="viewerZoom" class="viewer-zoom">
+          <section id="viewerPage" class="report-page viewer-page"></section>
+        </div>
+      </main>
+      <div id="viewerStatus" class="viewer-status" aria-live="polite"></div>
+    </div>
+
+    <script src="./js/utils.js"></script>
+    <script src="./js/core.js"></script>
+    <script src="./js/components.js"></script>
+    <script src="./js/viewer.js"></script>
+  </body>
+</html>
