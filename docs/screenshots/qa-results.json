@@ -1,0 +1,75 @@
+{
+  "results": {
+    "home": {
+      "title": "Pure Report",
+      "h1": "Pure Report"
+    },
+    "viewerInitial": {
+      "pages": 2,
+      "parameters": [
+        "reportTitle"
+      ],
+      "textIncludes": {
+        "coverTitle": true,
+        "coverCustomer": true,
+        "summary": true
+      },
+      "pageNumbers": [
+        "Page 2 / 2"
+      ]
+    },
+    "viewerZoomLabel": "110%",
+    "viewerError": "Template JSON 파싱 실패: Expected property name or '}' in JSON at position 2 (line 1 column 3)",
+    "designerInitial": {
+      "components": 13,
+      "bands": [
+        "title 90px",
+        "pageHeader 70px",
+        "detail 38px",
+        "groupHeader 34px",
+        "groupFooter 34px",
+        "summary 90px",
+        "pageFooter 50px"
+      ],
+      "fields": [
+        "customer.name",
+        "customer.manager",
+        "customer.email",
+        "order.reportNo",
+        "order.createdAt",
+        "order.totalAmount",
+        "items[]",
+        "items[].category",
+        "items[].productName",
+        "items[].quantity",
+        "items[].amount"
+      ],
+      "property": "컴포넌트를 선택하세요.\n\nBand 높이\ntitle (band-title)\npageHeader (band-page-header)\ndetail (band-detail)\nDetail data\nGroup by\nEmpty policy\nmessage\nblank\nhide\ngroupHeader (band-group-header)\ngroupFooter (band-group-footer)\nsummary (band-summary)\npageFooter (band-page-footer)"
+    },
+    "selectedProperty": "Text 컴포넌트\nReport Title\nID\nName\nBand\nband-title\nband-page-header\nband-detail\nband-group-header\nband-group-footer\nband-summary\nband-page-footer\nX\nY\nWidth\nHeight\nZ Index\nFont Family\nArial\nVerdana\nGeorgia\nCourier New\nTimes New Roman\nFont Size\nFont Weight\n400\n500\n700\nColor\nBackground\nBorder\nText Align\nleft\ncenter\nright\nVertical Align\ntop\nmiddle\nbottom\nPadding\nText\n삭제",
+    "afterPaste": {
+      "components": 14,
+      "selected": [
+        "text-mphliz25-h9fdf"
+      ]
+    },
+    "afterUndo": 13,
+    "multiSelect": "다중 선택\n2개 컴포넌트 공통 속성 편집\nBand\nmixed\nband-title\nband-page-header\nband-detail\nband-group-header\nband-group-footer\nband-summary\nband-page-footer\nX\nY\nWidth\nHeight\nZ Index\nFont Family\nmixed\nArial\nVerdana\nGeorgia\nCourier New\nTimes New Roman\nFont Size\nFont Weight\nmixed\n400\n500\n700\nColor\nBackground\nBorder\nText Align\nmixed\nleft\ncenter\nright\nVertical Align\nmixed\ntop\nmiddle\nbottom\nPadding\n삭제",
+    "propertyCollapsed": true,
+    "previewPopup": {
+      "url": "http://127.0.0.1:4187/viewer.html?preview=1&popup=1&controls=0",
+      "controlsHidden": true,
+      "pages": 2,
+      "hasToggle": true
+    },
+    "previewAfterToggle": {
+      "controlsHidden": false
+    }
+  },
+  "logs": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ]
+}
