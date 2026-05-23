@@ -143,7 +143,158 @@ Template JSON 파싱 실패: Expected property name or '}' in JSON at position 2
 
 ![Preview 옵션 표시](./screenshots/12-preview-controls-visible.png)
 
-## 11. 주요 파일 구조
+## 11. Band 이해하기
+
+Band는 리포트 페이지를 역할별 세로 영역으로 나누는 구조다. 컴포넌트가 페이지 전체 좌표에 직접 놓이는 방식도 지원하지만, 현재 샘플 템플릿은 대부분 `bandId`를 사용해 각 컴포넌트를 특정 band 안에 배치한다.
+
+Band 기반 템플릿에서는 컴포넌트의 `x`, `y`가 페이지 전체 기준이 아니라 band 내부 기준이다. 예를 들어 `band-detail` 안에 있는 컴포넌트의 `y: 0`은 페이지 최상단이 아니라 detail band의 시작 위치를 의미한다.
+
+현재 샘플에서 사용하는 band는 다음과 같다.
+
+| Band type | 샘플 ID | 역할 |
+|---|---|---|
+| `title` | `band-title` | 리포트 제목, 고객명처럼 문서 시작부에 한 번 표시되는 영역 |
+| `pageHeader` | `band-page-header` | 반복 페이지의 상단 헤더 영역 |
+| `detail` | `band-detail` | `items[]` 같은 배열 데이터를 row 단위로 반복 출력하는 영역 |
+| `groupHeader` | `band-group-header` | detail row를 그룹으로 묶을 때 각 그룹 시작 전에 표시되는 영역 |
+| `groupFooter` | `band-group-footer` | 각 그룹 마지막에 그룹 합계나 요약을 표시하는 영역 |
+| `summary` | `band-summary` | 전체 합계처럼 detail 반복이 끝난 뒤 표시되는 영역 |
+| `pageFooter` | `band-page-footer` | 페이지 하단에 반복 출력되는 footer 영역 |
+
+Designer에서는 캔버스 위에 파란 band guide가 표시된다. 각 guide의 라벨에는 band type과 height가 같이 나온다.
+
+![Band guide 전체](./screenshots/13-band-guides-overview.png)
+
+detail, group header, group footer는 반복 데이터 구조에서 가장 자주 함께 쓰인다. 현재 샘플은 `items[]`를 `category` 기준으로 묶고, 각 그룹마다 header와 footer를 출력한다.
+
+![Detail과 group band guide](./screenshots/14-band-detail-group-guides.png)
+
+## 12. Band 설정 편집하기
+
+컴포넌트를 선택하지 않은 상태에서 오른쪽 속성 패널을 보면 `Band 높이` 편집 영역이 표시된다.
+
+1. 캔버스의 빈 공간을 클릭해 선택을 해제한다.
+2. 오른쪽 속성 패널의 `Band 높이` 영역을 확인한다.
+3. 각 band의 height 값을 변경하면 guide와 컴포넌트 배치 기준이 갱신된다.
+4. `detail` band는 추가로 `Detail data`, `Group by`, `Empty policy`를 편집할 수 있다.
+
+detail band 주요 설정:
+
+- `Detail data`: 반복할 배열 표현식이다. 샘플 값은 `${items[]}`이다.
+- `Group by`: row를 그룹으로 묶을 기준 표현식이다. 샘플 값은 `${category}`이다.
+- `Empty policy`: detail 배열이 비었을 때의 처리 방식이다.
+- `message`: 빈 데이터 메시지를 출력한다.
+- `blank`: 빈 detail band를 출력한다.
+- `hide`: detail band 자체를 숨긴다.
+
+![Band 설정 패널](./screenshots/16-band-editor-settings.png)
+
+## 13. 컴포넌트를 Band에 배치하기
+
+컴포넌트의 속성 패널에는 `Band` 선택값이 있다. 이 값이 비어 있으면 컴포넌트는 legacy 방식으로 페이지 전체 좌표에 놓이고, 값이 있으면 해당 band 내부에 배치된다.
+
+1. 캔버스에서 컴포넌트를 선택한다.
+2. 오른쪽 속성 패널의 `Band` select box를 확인한다.
+3. `band-detail`, `band-page-header` 같은 band ID를 선택한다.
+4. `X`, `Y`는 선택한 band 내부 기준 좌표로 입력한다.
+5. Data Field 컴포넌트는 `Data Binding`에 row context 표현식을 입력할 수 있다.
+
+예를 들어 `cmp-detail-product`는 `band-detail`에 배치되어 있고, `Data Binding`은 `${productName}`이다. Viewer가 detail band를 반복 렌더링할 때 현재 row의 `productName` 값을 출력한다.
+
+![Band 컴포넌트 속성](./screenshots/15-band-component-property.png)
+
+## 14. Band 기반 Viewer 출력 흐름
+
+Viewer는 band 기반 템플릿을 렌더링할 때 다음 순서로 처리한다.
+
+1. `title` band를 한 번 출력한다.
+2. `pageHeader` band를 출력한다.
+3. `detail` band의 `dataBinding`으로 배열 데이터를 가져온다.
+4. `groupBy`가 있으면 같은 group key를 가진 row를 묶는다.
+5. 각 그룹마다 `groupHeader`, 여러 detail row, `groupFooter` 순서로 출력한다.
+6. detail 반복이 끝나면 `summary` band를 출력한다.
+7. 각 페이지 하단에 `pageFooter` band를 출력한다.
+8. 렌더링이 끝난 뒤 page number 컴포넌트를 전체 페이지 기준으로 다시 계산한다.
+
+샘플 출력의 상단에서는 title, page header, group header, detail row가 이어서 표시된다.
+
+![Viewer band 출력 상단](./screenshots/17-viewer-band-render-top.png)
+
+아래쪽으로 내려가면 group footer, 다음 그룹, summary, page footer가 순서대로 이어진다. 데이터가 많아서 footer 영역을 침범하면 Viewer는 새 페이지를 만들고 page header/footer를 반복한다.
+
+![Viewer band 출력 요약](./screenshots/18-viewer-band-render-summary.png)
+
+## 15. Band JSON 예시
+
+기본 band 구조는 템플릿의 `bands` 배열에 정의된다.
+
+```json
+{
+  "bands": [
+    { "id": "band-title", "type": "title", "height": 90 },
+    { "id": "band-page-header", "type": "pageHeader", "height": 70 },
+    {
+      "id": "band-detail",
+      "type": "detail",
+      "height": 38,
+      "dataBinding": "${items[]}",
+      "groupBy": "${category}",
+      "emptyPolicy": "message",
+      "emptyMessage": "표시할 증적 데이터가 없습니다."
+    },
+    { "id": "band-group-header", "type": "groupHeader", "height": 34 },
+    { "id": "band-group-footer", "type": "groupFooter", "height": 34 },
+    { "id": "band-summary", "type": "summary", "height": 90 },
+    { "id": "band-page-footer", "type": "pageFooter", "height": 50 }
+  ]
+}
+```
+
+컴포넌트가 band에 속하려면 `bandId`를 가진다.
+
+```json
+{
+  "id": "cmp-detail-product",
+  "type": "dataField",
+  "bandId": "band-detail",
+  "x": 10,
+  "y": 0,
+  "width": 330,
+  "height": 38,
+  "binding": {
+    "expression": "${productName}"
+  }
+}
+```
+
+group header/footer에서는 Viewer가 만든 group context 값을 사용할 수 있다.
+
+```json
+{
+  "props": {
+    "text": "Category: ${groupKey}"
+  }
+}
+```
+
+지원되는 group context:
+
+- `${groupKey}`
+- `${groupCount}`
+- `${groupTotalAmount}`
+
+## 16. Band 사용 팁
+
+- 고정 제목은 `title` band에 둔다.
+- 컬럼 헤더처럼 페이지가 바뀌어도 반복되어야 하는 항목은 `pageHeader` band에 둔다.
+- 배열 row는 `detail` band에 둔다.
+- 그룹명은 `groupHeader`, 그룹 소계는 `groupFooter`에 둔다.
+- 전체 합계는 `summary` band에 둔다.
+- 페이지 번호는 `pageFooter` band에 둔다.
+- detail row 안에서는 `${items[].productName}` 대신 `${productName}`처럼 현재 row 필드를 바로 참조한다.
+- 페이지 번호를 모든 페이지에 표시하려면 각 템플릿의 footer 영역에 `pageNumber` 컴포넌트를 배치해야 한다.
+
+## 17. 주요 파일 구조
 
 ```text
 pure-report/
@@ -176,13 +327,14 @@ pure-report/
     implementation-issues.md
 ```
 
-## 12. 스크린샷 재생성
+## 18. 스크린샷 재생성
 
 이번 가이드의 스크린샷은 다음 스크립트로 재생성할 수 있다. 이 PC에서는 bundled Playwright가 `playwright-core`를 pnpm 내부 경로에서 참조하므로 `NODE_PATH`를 지정했다.
 
 ```powershell
 $env:NODE_PATH='C:\Users\thinkbookg2\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules;C:\Users\thinkbookg2\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules\.pnpm\playwright-core@1.60.0\node_modules'
 & 'C:\Users\thinkbookg2\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe' tools\capture-guide-screenshots.cjs
+& 'C:\Users\thinkbookg2\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe' tools\capture-band-guide-screenshots.cjs
 ```
 
 스크립트는 내부 정적 서버를 `127.0.0.1:4187`에 잠시 띄우고, 설치된 Chrome을 headless 모드로 사용한다.

@@ -136,3 +136,4 @@ Failed to load resource: the server responded with a status of 404 (Not Found)
 - 스크린샷: `docs/screenshots/*.png`
 - 검증 결과 JSON: `docs/screenshots/qa-results.json`
 - 재생성 스크립트: `tools/capture-guide-screenshots.cjs`
+- band 가이드 추가 스크린샷 스크립트: `tools/capture-band-guide-screenshots.cjs`
