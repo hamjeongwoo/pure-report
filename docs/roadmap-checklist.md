@@ -25,6 +25,20 @@
 - [x] Preview popup에서 Viewer 상단 옵션 영역 기본 숨김 처리
 - [x] Preview popup 옵션 보기/숨기기 토글 추가
 - [x] Preview popup 기본 상태에서 샘플 로드/렌더링/줌/인쇄 버튼 숨김 처리
+- [x] 템플릿 `settings.useBands` 옵션 추가
+- [x] Designer Band 사용 토글 추가
+- [x] Band 사용 해제 시 band guide / band 속성 / 자동 bandId 지정 비활성화
+- [x] Band 사용 해제 시 기존 component `bandId`는 삭제하지 않고 무시
+- [x] Viewer에서 `settings.useBands: false`이면 일반 페이지 렌더링으로 처리
+- [x] Designer 초기 화면을 빈 리포트로 변경
+- [x] 팔레트 컴포넌트 영역 아래 샘플 영역 추가
+- [x] 빈 리포트 샘플 추가
+- [x] 증적 리포트 샘플 추가
+- [x] 테이블 리포트 샘플 추가
+- [x] 차트 리포트 샘플 추가
+- [x] 밴드 반복 리포트 샘플 추가
+- [x] 샘플 선택 UI를 콤보 박스로 변경
+- [x] 샘플 리포트 레이아웃을 실제 보고서 형태로 보강
 
 ## 기준
 
@@ -143,6 +157,10 @@
 
 - [ ] Barcode 영역 컴포넌트 추가
 - [ ] QR Code 영역 컴포넌트 추가
+- [x] Chart 컴포넌트 추가
+- [x] Chart.js CDN 기반 차트 렌더링 추가
+- [x] Chart 컴포넌트 속성 패널 추가
+- [x] Chart CDN 미로드 시 fallback 문구 표시
 - [x] Image base64 저장 옵션
 - [x] Image URL 참조 옵션
 - [ ] 컴포넌트 plugin 등록 규칙 문서화

@@ -21,12 +21,17 @@ class DesignerApp {
     this.jsonText = document.getElementById("jsonText");
     this.sampleDataInput = document.getElementById("sampleDataInput");
     this.fieldList = document.getElementById("fieldList");
+    this.sampleList = document.getElementById("sampleList");
+    this.sampleSelect = document.getElementById("sampleSelect");
+    this.loadSampleTemplateBtn = document.getElementById("loadSampleTemplateBtn");
+    this.bandToggle = document.getElementById("bandToggle");
   }
 
   async start() {
     await this.loadSamples();
     this.bindToolbar();
     this.bindPalette();
+    this.bindSamplePanel();
     this.bindCanvas();
     this.bindDataPanel();
     this.bindKeyboard();
@@ -36,20 +41,18 @@ class DesignerApp {
 
   async loadSamples() {
     try {
-      const [templateResponse, dataResponse] = await Promise.all([
-        fetch("./samples/sample-template.json"),
-        fetch("./samples/sample-data.json")
-      ]);
-      this.model = new ReportModel(await templateResponse.json());
+      const dataResponse = await fetch("./samples/sample-data.json");
       const data = await dataResponse.json();
       this.bindingEngine.setData(data);
       this.sampleDataInput.value = JSON.stringify(data, null, 2);
     } catch {
       const data = PureReportSample.createData();
-      this.model = new ReportModel(PureReportSample.createTemplate());
       this.bindingEngine.setData(data);
       this.sampleDataInput.value = JSON.stringify(data, null, 2);
     }
+    this.model = new ReportModel();
+    this.commands = new CommandManager();
+    this.clearSelection();
     this.renderFields();
   }
 
@@ -92,6 +95,10 @@ class DesignerApp {
     document.getElementById("zoomOutBtn").addEventListener("click", () => this.setZoom(this.zoom - 0.1));
     document.getElementById("previewBtn").addEventListener("click", () => this.openPreview());
 
+    this.bandToggle.addEventListener("change", (event) => {
+      this.updateUseBands(event.target.checked);
+    });
+
     document.getElementById("snapToggle").addEventListener("change", (event) => {
       this.snapToGrid = event.target.checked;
     });
@@ -112,6 +119,477 @@ class DesignerApp {
     });
   }
 
+  bindSamplePanel() {
+    this.loadSampleTemplateBtn.addEventListener("click", () => this.loadReportSample(this.sampleSelect.value));
+    this.sampleSelect.addEventListener("change", () => this.loadReportSample(this.sampleSelect.value));
+  }
+
+  loadReportSample(sampleId) {
+    this.model = new ReportModel(this.createReportSample(sampleId));
+    this.commands = new CommandManager();
+    this.clearSelection();
+    this.render();
+  }
+
+  createReportSample(sampleId) {
+    if (sampleId === "evidence") return this.createEvidenceSample();
+    if (sampleId === "table") return this.createTableSample();
+    if (sampleId === "chart") return this.createChartSample();
+    if (sampleId === "band") return this.createBandSample();
+    return ReportModel.createDefault();
+  }
+
+  createEvidenceSample() {
+    const template = ReportModel.createDefault();
+    template.name = "Security Evidence Summary";
+    template.settings.useBands = false;
+    template.variables = {
+      totalAmount: { type: "sum", expression: "${items[].amount}" },
+      itemCount: { type: "count", expression: "${items[]}" }
+    };
+    template.components = [
+      RectangleComponent.createDefault({
+        id: "sample-evidence-cover",
+        name: "Header Background",
+        x: 44,
+        y: 42,
+        width: 706,
+        height: 150,
+        style: { backgroundColor: "#f8fafc", border: "1px solid #cbd5e1" }
+      }),
+      TextComponent.createDefault({
+        id: "sample-evidence-title",
+        name: "Title",
+        x: 72,
+        y: 66,
+        width: 540,
+        height: 46,
+        style: { fontSize: 27, fontWeight: "700", border: "none", backgroundColor: "transparent" },
+        props: { text: "Security Evidence Report" }
+      }),
+      TextComponent.createDefault({
+        id: "sample-evidence-subtitle",
+        name: "Subtitle",
+        x: 74,
+        y: 112,
+        width: 520,
+        height: 34,
+        style: { fontSize: 14, color: "#475569", border: "none", backgroundColor: "transparent" },
+        props: { text: "Collected evidence summary, review scope, and billing reference." }
+      }),
+      DataFieldComponent.createDefault({
+        id: "sample-evidence-report-no",
+        name: "Report No",
+        x: 604,
+        y: 72,
+        width: 120,
+        height: 28,
+        expression: "${order.reportNo}",
+        style: { border: "none", backgroundColor: "transparent", textAlign: "right", fontWeight: "700" }
+      }),
+      DataFieldComponent.createDefault({
+        id: "sample-evidence-date",
+        name: "Created Date",
+        x: 604,
+        y: 104,
+        width: 120,
+        height: 26,
+        expression: "${order.createdAt}",
+        style: { border: "none", backgroundColor: "transparent", textAlign: "right", color: "#64748b" }
+      }),
+      ...this.createInfoRow(72, 226),
+      TextComponent.createDefault({
+        id: "sample-evidence-section",
+        name: "Section Title",
+        x: 72,
+        y: 348,
+        width: 420,
+        height: 34,
+        style: { fontSize: 18, fontWeight: "700", border: "none" },
+        props: { text: "Evidence Overview" }
+      }),
+      TableComponent.createDefault({
+        id: "sample-evidence-table",
+        name: "Evidence Table",
+        x: 72,
+        y: 392,
+        width: 650,
+        height: 260,
+        binding: { expression: "${items[]}" },
+        props: {
+          columns: [
+            { label: "Category", field: "category", width: 130, fixed: true },
+            { label: "Evidence", field: "productName", width: 320, fixed: false },
+            { label: "Qty", field: "quantity", width: 70, fixed: true },
+            { label: "Amount", field: "amount", width: 130, fixed: true, format: "number" }
+          ],
+          headerStyle: { backgroundColor: "#e2e8f0", color: "#111827", fontWeight: "700" },
+          cellStyle: { backgroundColor: "#ffffff", color: "#111827" }
+        }
+      }),
+      TextComponent.createDefault({
+        id: "sample-evidence-note",
+        name: "Note",
+        x: 72,
+        y: 696,
+        width: 650,
+        height: 62,
+        style: { color: "#475569", backgroundColor: "#f8fafc", border: "1px solid #e2e8f0", padding: 10 },
+        props: { text: "Review note: Evidence items are grouped by source area and should be verified against the original collection logs before final approval." }
+      })
+    ];
+    return template;
+  }
+
+  createTableSample() {
+    const template = ReportModel.createDefault();
+    template.name = "Evidence Inventory Report";
+    template.settings.useBands = false;
+    template.variables = {
+      totalAmount: { type: "sum", expression: "${items[].amount}" },
+      itemCount: { type: "count", expression: "${items[]}" }
+    };
+    template.components = [
+      TextComponent.createDefault({
+        id: "sample-table-title",
+        name: "Title",
+        x: 54,
+        y: 54,
+        width: 620,
+        height: 48,
+        style: { fontSize: 26, fontWeight: "700" },
+        props: { text: "Evidence Inventory Report" }
+      }),
+      TextComponent.createDefault({
+        id: "sample-table-description",
+        name: "Description",
+        x: 56,
+        y: 104,
+        width: 590,
+        height: 36,
+        style: { color: "#64748b", border: "none" },
+        props: { text: "Detailed inventory of collected evidence items with quantity and amount." }
+      }),
+      ...this.createInfoRow(56, 160),
+      DataFieldComponent.createDefault({
+        id: "sample-table-total",
+        name: "Total",
+        x: 566,
+        y: 258,
+        width: 150,
+        height: 32,
+        expression: "${variables.totalAmount}",
+        style: { fontWeight: "700", textAlign: "right", backgroundColor: "#f8fafc", border: "1px solid #cbd5e1" },
+        binding: { expression: "${variables.totalAmount}", format: "number" }
+      }),
+      TableComponent.createDefault({
+        id: "sample-table-items",
+        name: "Items Table",
+        x: 56,
+        y: 308,
+        width: 680,
+        height: 430,
+        binding: { expression: "${items[]}" },
+        props: {
+          columns: [
+            { label: "Category", field: "category", width: 140, fixed: true },
+            { label: "Evidence Item", field: "productName", width: 280, fixed: false },
+            { label: "Qty", field: "quantity", width: 70, fixed: true },
+            { label: "Amount", field: "amount", width: 130, fixed: true, format: "number" }
+          ],
+          headerStyle: { backgroundColor: "#e2e8f0", color: "#111827", fontWeight: "700" },
+          cellStyle: { backgroundColor: "#ffffff", color: "#111827" }
+        }
+      })
+    ];
+    return template;
+  }
+
+  createChartSample() {
+    const template = ReportModel.createDefault();
+    template.name = "Evidence Cost Analysis";
+    template.settings.useBands = false;
+    template.variables = {
+      totalAmount: { type: "sum", expression: "${items[].amount}" },
+      itemCount: { type: "count", expression: "${items[]}" }
+    };
+    template.components = [
+      TextComponent.createDefault({
+        id: "sample-chart-title",
+        name: "Title",
+        x: 54,
+        y: 54,
+        width: 560,
+        height: 48,
+        style: { fontSize: 26, fontWeight: "700" },
+        props: { text: "Evidence Cost Analysis" }
+      }),
+      TextComponent.createDefault({
+        id: "sample-chart-description",
+        name: "Description",
+        x: 56,
+        y: 104,
+        width: 610,
+        height: 36,
+        style: { color: "#64748b", border: "none" },
+        props: { text: "Cost distribution by evidence item for review and approval." }
+      }),
+      ...this.createInfoRow(56, 158),
+      RectangleComponent.createDefault({
+        id: "sample-chart-panel",
+        name: "Chart Panel",
+        x: 56,
+        y: 274,
+        width: 680,
+        height: 420,
+        style: { backgroundColor: "#ffffff", border: "1px solid #cbd5e1" }
+      }),
+      ChartComponent.createDefault({
+        id: "sample-chart-amount",
+        name: "Amount Chart",
+        x: 82,
+        y: 306,
+        width: 630,
+        height: 340,
+        binding: { expression: "${items[]}" },
+        props: {
+          chartType: "bar",
+          title: "Amount by Evidence Item",
+          labelField: "productName",
+          valueField: "amount",
+          manualLabels: "A,B,C",
+          manualValues: "10,20,30"
+        }
+      }),
+      TextComponent.createDefault({
+        id: "sample-chart-footer-note",
+        name: "Footer Note",
+        x: 56,
+        y: 730,
+        width: 680,
+        height: 46,
+        style: { color: "#64748b", border: "none" },
+        props: { text: "The chart is rendered by Chart.js. Values are mapped from items[].productName and items[].amount." }
+      })
+    ];
+    return template;
+  }
+
+  createInfoRow(x, y) {
+    const cardStyle = { backgroundColor: "#ffffff", border: "1px solid #cbd5e1", padding: 8 };
+    const labelStyle = { color: "#64748b", fontSize: 11, border: "none", backgroundColor: "transparent" };
+    return [
+      RectangleComponent.createDefault({ id: `sample-info-customer-card-${x}-${y}`, x, y, width: 205, height: 82, style: cardStyle }),
+      TextComponent.createDefault({ id: `sample-info-customer-label-${x}-${y}`, x: x + 12, y: y + 10, width: 170, height: 20, style: labelStyle, props: { text: "Customer" } }),
+      DataFieldComponent.createDefault({ id: `sample-info-customer-value-${x}-${y}`, x: x + 12, y: y + 36, width: 170, height: 28, expression: "${customer.name}", style: { border: "none", backgroundColor: "transparent", fontWeight: "700" } }),
+      RectangleComponent.createDefault({ id: `sample-info-report-card-${x}-${y}`, x: x + 224, y, width: 205, height: 82, style: cardStyle }),
+      TextComponent.createDefault({ id: `sample-info-report-label-${x}-${y}`, x: x + 236, y: y + 10, width: 170, height: 20, style: labelStyle, props: { text: "Report No" } }),
+      DataFieldComponent.createDefault({ id: `sample-info-report-value-${x}-${y}`, x: x + 236, y: y + 36, width: 170, height: 28, expression: "${order.reportNo}", style: { border: "none", backgroundColor: "transparent", fontWeight: "700" } }),
+      RectangleComponent.createDefault({ id: `sample-info-date-card-${x}-${y}`, x: x + 448, y, width: 205, height: 82, style: cardStyle }),
+      TextComponent.createDefault({ id: `sample-info-date-label-${x}-${y}`, x: x + 460, y: y + 10, width: 170, height: 20, style: labelStyle, props: { text: "Created At" } }),
+      DataFieldComponent.createDefault({ id: `sample-info-date-value-${x}-${y}`, x: x + 460, y: y + 36, width: 170, height: 28, expression: "${order.createdAt}", style: { border: "none", backgroundColor: "transparent", fontWeight: "700" } })
+    ];
+  }
+
+  createBandSample() {
+    const template = ReportModel.createDefault();
+    template.name = "Band Detail Report Sample";
+    template.settings.useBands = true;
+    template.bands = [
+      { id: "band-title", type: "title", height: 130 },
+      { id: "band-page-header", type: "pageHeader", height: 72 },
+      { id: "band-detail", type: "detail", height: 42, dataBinding: "${items[]}", emptyPolicy: "message" },
+      { id: "band-page-footer", type: "pageFooter", height: 46 },
+      { id: "band-summary", type: "summary", height: 96 }
+    ];
+    template.variables = {
+      totalAmount: { type: "sum", expression: "${items[].amount}" },
+      itemCount: { type: "count", expression: "${items[]}" }
+    };
+    template.components = [
+      this.withBand(TextComponent.createDefault({
+        id: "sample-band-title",
+        name: "Title",
+        x: 0,
+        y: 18,
+        width: 470,
+        height: 42,
+        style: { fontSize: 25, fontWeight: "700", border: "none", backgroundColor: "transparent" },
+        props: { text: "Security Evidence Detail Report" }
+      }), "band-title"),
+      this.withBand(DataFieldComponent.createDefault({
+        id: "sample-band-customer",
+        name: "Customer",
+        x: 0,
+        y: 72,
+        width: 260,
+        height: 26,
+        expression: "${customer.name}",
+        style: { border: "none", backgroundColor: "transparent", fontWeight: "700", color: "#334155" }
+      }), "band-title"),
+      this.withBand(DataFieldComponent.createDefault({
+        id: "sample-band-report-no",
+        name: "Report No",
+        x: 300,
+        y: 72,
+        width: 180,
+        height: 26,
+        expression: "${order.reportNo}",
+        style: { border: "none", backgroundColor: "transparent", color: "#475569" }
+      }), "band-title"),
+      this.withBand(DataFieldComponent.createDefault({
+        id: "sample-band-date",
+        name: "Report Date",
+        x: 510,
+        y: 72,
+        width: 160,
+        height: 26,
+        expression: "${order.createdAt}",
+        style: { border: "none", backgroundColor: "transparent", color: "#475569", textAlign: "right" }
+      }), "band-title"),
+      this.withBand(TextComponent.createDefault({
+        id: "sample-band-header-no",
+        name: "Header Category",
+        x: 0,
+        y: 24,
+        width: 58,
+        height: 30,
+        style: { fontWeight: "700", backgroundColor: "#e2e8f0", border: "1px solid #cbd5e1", textAlign: "center" },
+        props: { text: "Category" }
+      }), "band-page-header"),
+      this.withBand(TextComponent.createDefault({
+        id: "sample-band-header-product",
+        name: "Header Product",
+        x: 58,
+        y: 20,
+        width: 290,
+        height: 34,
+        style: { fontWeight: "700", backgroundColor: "#e2e8f0", border: "1px solid #cbd5e1" },
+        props: { text: "Evidence Item" }
+      }), "band-page-header"),
+      this.withBand(TextComponent.createDefault({
+        id: "sample-band-header-qty",
+        name: "Header Qty",
+        x: 348,
+        y: 20,
+        width: 90,
+        height: 34,
+        style: { fontWeight: "700", backgroundColor: "#e2e8f0", border: "1px solid #cbd5e1", textAlign: "center" },
+        props: { text: "Qty" }
+      }), "band-page-header"),
+      this.withBand(TextComponent.createDefault({
+        id: "sample-band-header-amount",
+        name: "Header Amount",
+        x: 438,
+        y: 20,
+        width: 160,
+        height: 34,
+        style: { fontWeight: "700", backgroundColor: "#e2e8f0", border: "1px solid #cbd5e1", textAlign: "right" },
+        props: { text: "Amount" }
+      }), "band-page-header"),
+      this.withBand(DataFieldComponent.createDefault({
+        id: "sample-band-row-no",
+        name: "Category",
+        x: 0,
+        y: 5,
+        width: 58,
+        height: 30,
+        expression: "${category}",
+        style: { border: "1px solid #e5e7eb", backgroundColor: "#ffffff", textAlign: "center", color: "#64748b" }
+      }), "band-detail"),
+      this.withBand(DataFieldComponent.createDefault({
+        id: "sample-band-product",
+        name: "Product",
+        x: 58,
+        y: 5,
+        width: 290,
+        height: 30,
+        expression: "${productName}",
+        style: { border: "1px solid #e5e7eb", backgroundColor: "#ffffff" }
+      }), "band-detail"),
+      this.withBand(DataFieldComponent.createDefault({
+        id: "sample-band-qty",
+        name: "Quantity",
+        x: 348,
+        y: 5,
+        width: 90,
+        height: 30,
+        expression: "${quantity}",
+        style: { border: "1px solid #e5e7eb", backgroundColor: "#ffffff", textAlign: "center" }
+      }), "band-detail"),
+      this.withBand(DataFieldComponent.createDefault({
+        id: "sample-band-amount",
+        name: "Amount",
+        x: 438,
+        y: 5,
+        width: 160,
+        height: 30,
+        expression: "${amount}",
+        style: { border: "1px solid #e5e7eb", backgroundColor: "#ffffff", textAlign: "right" },
+        binding: { expression: "${amount}", format: "number" }
+      }), "band-detail"),
+      this.withBand(TextComponent.createDefault({
+        id: "sample-band-footer-left",
+        name: "Footer Left",
+        x: 0,
+        y: 10,
+        width: 320,
+        height: 26,
+        style: { color: "#64748b", border: "none" },
+        props: { text: "Confidential - Security Evidence Review" }
+      }), "band-page-footer"),
+      this.withBand(PageNumberComponent.createDefault({
+        id: "sample-band-page",
+        name: "Page Number",
+        x: 520,
+        y: 10,
+        width: 150,
+        height: 26,
+        style: { textAlign: "right", color: "#64748b" }
+      }), "band-page-footer"),
+      this.withBand(TextComponent.createDefault({
+        id: "sample-band-summary-label",
+        name: "Summary Label",
+        x: 318,
+        y: 18,
+        width: 120,
+        height: 32,
+        style: { fontWeight: "700", textAlign: "right", border: "none" },
+        props: { text: "Total" }
+      }), "band-summary"),
+      this.withBand(DataFieldComponent.createDefault({
+        id: "sample-band-summary-total",
+        name: "Total Amount",
+        x: 438,
+        y: 18,
+        width: 160,
+        height: 32,
+        expression: "${variables.totalAmount}",
+        style: { fontWeight: "700", textAlign: "right", border: "1px solid #cbd5e1", backgroundColor: "#f8fafc" },
+        binding: { expression: "${variables.totalAmount}", format: "number" }
+      }), "band-summary"),
+      this.withBand(DataFieldComponent.createDefault({
+        id: "sample-band-summary-count",
+        name: "Item Count",
+        x: 0,
+        y: 18,
+        width: 210,
+        height: 32,
+        expression: "${variables.itemCount}",
+        style: { fontWeight: "700", border: "1px solid #cbd5e1", backgroundColor: "#f8fafc" },
+        binding: { expression: "${variables.itemCount}", format: "number" }
+      }), "band-summary")
+    ];
+    return template;
+  }
+
+  withBand(component, bandId) {
+    return {
+      ...component,
+      bandId
+    };
+  }
+
   bindCanvas() {
     this.canvas.addEventListener("dragover", (event) => event.preventDefault());
     this.canvas.addEventListener("drop", (event) => {
@@ -125,7 +603,7 @@ class DesignerApp {
       const componentX = bandInfo ? point.x - (this.model.template.page.margin?.left || 0) : point.x;
       const componentY = bandInfo ? point.y - bandInfo.top : point.y;
       const component = this.registry.createDefault(type, componentX, componentY, { expression });
-      if (bandInfo) {
+      if (this.isBandEnabled() && bandInfo) {
         component.bandId = bandInfo.band.id;
       }
       component.zIndex = this.getNextZIndex();
@@ -220,15 +698,41 @@ class DesignerApp {
     this.fieldList.innerHTML = "";
     this.bindingEngine.listFields().forEach((field) => {
       const item = document.createElement("div");
-      item.className = "field-item";
+      const isArrayField = field.endsWith("[]");
+      item.className = `field-item${isArrayField ? " array-field" : ""}`;
       item.draggable = true;
-      item.textContent = field;
+      item.title = `드래그해서 ${isArrayField ? "Table" : "Data Field"} 컴포넌트로 추가`;
+      item.appendChild(this.createFieldText(field));
+      item.appendChild(DomUtil.create("span", {
+        className: "field-kind",
+        text: isArrayField ? "배열" : "필드"
+      }));
       item.addEventListener("dragstart", (event) => {
-        event.dataTransfer.setData("component/type", field.endsWith("[]") ? "table" : "dataField");
+        event.dataTransfer.setData("component/type", isArrayField ? "table" : "dataField");
         event.dataTransfer.setData("component/expression", `\${${field}}`);
       });
       this.fieldList.appendChild(item);
     });
+  }
+
+  createFieldText(field) {
+    const wrapper = DomUtil.create("span", { className: "field-text" });
+    const normalized = field.replace(/\[\]$/, "");
+    const parts = normalized.split(".");
+    const name = parts.pop() || field;
+    const path = parts.join(".");
+
+    if (path) {
+      wrapper.appendChild(DomUtil.create("span", {
+        className: "field-path",
+        text: `${path}.`
+      }));
+    }
+    wrapper.appendChild(DomUtil.create("span", {
+      className: "field-name",
+      text: field.endsWith("[]") ? `${name}[]` : name
+    }));
+    return wrapper;
   }
 
   render() {
@@ -236,8 +740,10 @@ class DesignerApp {
     this.canvas.style.width = `${page.width}px`;
     this.canvas.style.height = `${page.height}px`;
     this.canvas.innerHTML = "";
+    this.syncBandToggle();
     this.updateGridBackground();
     this.renderBandGuides();
+    this.bindingEngine.calculateVariables(this.model.template.variables || {});
 
     this.model.template.components
       .slice()
@@ -298,6 +804,14 @@ class DesignerApp {
       this.renderTableColumnEditor(component);
       this.addPropertyControl("headerBackgroundColor", "Header Background", component.props.headerStyle?.backgroundColor || "#eef2f7", "color");
       this.addPropertyControl("cellBackgroundColor", "Cell Background", component.props.cellStyle?.backgroundColor || "#ffffff", "color");
+    } else if (component.type === "chart") {
+      this.addPropertyControl("expression", "Data Binding", component.binding.expression || "", "text");
+      this.addPropertyControl("chartType", "Chart Type", component.props.chartType || "bar", "select", false, ["bar", "line", "pie", "doughnut"]);
+      this.addPropertyControl("chartTitle", "Chart Title", component.props.title || "", "text");
+      this.addPropertyControl("labelField", "Label Field", component.props.labelField || "", "text");
+      this.addPropertyControl("valueField", "Value Field", component.props.valueField || "", "text");
+      this.addPropertyControl("manualLabels", "Manual Labels", component.props.manualLabels || "", "text");
+      this.addPropertyControl("manualValues", "Manual Values", component.props.manualValues || "", "text");
     }
 
     const deleteButton = document.createElement("button");
@@ -325,11 +839,13 @@ class DesignerApp {
       return components.every((component) => String(resolver(component)) === String(value)) ? value : mixed;
     };
 
-    this.addPropertyControl("bandId", "Band", sameValue((component) => component.bandId || ""), "select", false, [
-      mixed,
-      "",
-      ...(this.model.template.bands || []).map((band) => band.id)
-    ]);
+    if (this.isBandEnabled()) {
+      this.addPropertyControl("bandId", "Band", sameValue((component) => component.bandId || ""), "select", false, [
+        mixed,
+        "",
+        ...(this.model.template.bands || []).map((band) => band.id)
+      ]);
+    }
     this.addPropertyControl("x", "X", sameValue((component) => component.x), "number");
     this.addPropertyControl("y", "Y", sameValue((component) => component.y), "number");
     this.addPropertyControl("width", "Width", sameValue((component) => component.width), "number");
@@ -371,6 +887,7 @@ class DesignerApp {
   }
 
   renderBandEditor() {
+    if (!this.isBandEnabled()) return;
     const wrapper = document.createElement("div");
     wrapper.className = "band-editor";
     wrapper.innerHTML = "<strong>Band 높이</strong>";
@@ -449,10 +966,12 @@ class DesignerApp {
   renderCommonProperties(component) {
     this.addPropertyControl("id", "ID", component.id, "text", true);
     this.addPropertyControl("name", "Name", component.name || "", "text");
-    this.addPropertyControl("bandId", "Band", component.bandId || "", "select", false, [
-      "",
-      ...(this.model.template.bands || []).map((band) => band.id)
-    ]);
+    if (this.isBandEnabled()) {
+      this.addPropertyControl("bandId", "Band", component.bandId || "", "select", false, [
+        "",
+        ...(this.model.template.bands || []).map((band) => band.id)
+      ]);
+    }
     this.addPropertyControl("x", "X", component.x, "number");
     this.addPropertyControl("y", "Y", component.y, "number");
     this.addPropertyControl("width", "Width", component.width, "number");
@@ -477,7 +996,7 @@ class DesignerApp {
 
   addPropertyControl(key, label, value, type = "text", readonly = false, options = []) {
     const labelElement = document.createElement("label");
-    if (["border", "expression", "text", "src", "alt", "pattern", "pageText"].includes(key)) {
+    if (["border", "expression", "text", "src", "alt", "pattern", "pageText", "chartTitle", "labelField", "valueField", "manualLabels", "manualValues"].includes(key)) {
       labelElement.classList.add("wide");
     }
     labelElement.textContent = label;
@@ -630,6 +1149,12 @@ class DesignerApp {
     else if (key === "alt") component.props.alt = value;
     else if (key === "pattern") component.props.pattern = value;
     else if (key === "pageText") component.props.text = value;
+    else if (key === "chartType") component.props.chartType = value;
+    else if (key === "chartTitle") component.props.title = value;
+    else if (key === "labelField") component.props.labelField = value;
+    else if (key === "valueField") component.props.valueField = value;
+    else if (key === "manualLabels") component.props.manualLabels = value;
+    else if (key === "manualValues") component.props.manualValues = value;
     else if (key === "headerBackgroundColor") {
       component.props.headerStyle = component.props.headerStyle || {};
       component.props.headerStyle.backgroundColor = value;
@@ -763,6 +1288,7 @@ class DesignerApp {
   }
 
   renderBandGuides() {
+    if (!this.isBandEnabled()) return;
     const page = this.model.template.page;
     let y = page.margin?.top || 0;
     (this.model.template.bands || []).forEach((band) => {
@@ -782,6 +1308,7 @@ class DesignerApp {
   }
 
   applyBandOffset(element, component) {
+    if (!this.isBandEnabled()) return;
     if (!component.bandId) return;
     const page = this.model.template.page;
     const offset = this.getBandOffset(component.bandId);
@@ -802,6 +1329,7 @@ class DesignerApp {
   }
 
   getBandAt(pageY) {
+    if (!this.isBandEnabled()) return null;
     const page = this.model.template.page;
     let top = page.margin?.top || 0;
     for (const band of this.model.template.bands || []) {
@@ -856,6 +1384,28 @@ class DesignerApp {
 
   togglePropertyPanel() {
     this.shell.classList.toggle("property-collapsed");
+  }
+
+  updateUseBands(useBands) {
+    const before = this.clone(this.model.template);
+    this.model.template.settings = this.model.template.settings || {};
+    this.model.template.settings.useBands = Boolean(useBands);
+    const after = this.clone(this.model.template);
+    this.commands.execute({
+      do: () => { this.model.template = this.clone(after); },
+      undo: () => { this.model.template = this.clone(before); }
+    });
+    this.render();
+  }
+
+  isBandEnabled() {
+    return this.model.template.settings?.useBands !== false;
+  }
+
+  syncBandToggle() {
+    if (this.bandToggle) {
+      this.bandToggle.checked = this.isBandEnabled();
+    }
   }
 
   openPreview() {
@@ -923,6 +1473,7 @@ class DesignerApp {
       dataField: "Data Field 컴포넌트",
       rectangle: "Rectangle 컴포넌트",
       table: "Table 컴포넌트",
+      chart: "Chart 컴포넌트",
       line: "Line 컴포넌트",
       image: "Image 컴포넌트",
       dateTime: "Date / Time 컴포넌트",

@@ -18,6 +18,9 @@
 {
   "version": "1.0.0",
   "name": "Security Evidence Report",
+  "settings": {
+    "useBands": true
+  },
   "page": {
     "size": "A4",
     "orientation": "portrait",
@@ -52,6 +55,12 @@
   "variables": {}
 }
 ```
+
+## settings
+
+리포트 전체 동작 옵션을 정의한다.
+
+- `useBands`: band 기반 렌더링 사용 여부. `false`이면 기존 컴포넌트의 `bandId` 값은 삭제하지 않고 Designer와 Viewer에서만 무시한다.
 
 ## page
 
@@ -216,6 +225,34 @@
   }
 }
 ```
+
+### chart
+
+Chart.js CDN을 사용해서 기본 차트를 출력한다. CDN을 사용할 수 없는 환경에서는 차트 영역에 안내 문구를 표시한다.
+
+```json
+{
+  "type": "chart",
+  "binding": {
+    "expression": "${items[]}"
+  },
+  "props": {
+    "chartType": "bar",
+    "title": "Amount by Product",
+    "labelField": "productName",
+    "valueField": "amount",
+    "manualLabels": "A,B,C",
+    "manualValues": "10,20,30"
+  }
+}
+```
+
+지원하는 기본 `chartType`:
+
+- `bar`
+- `line`
+- `pie`
+- `doughnut`
 
 ### line
 

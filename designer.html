@@ -21,6 +21,10 @@
           <button id="sendBackwardBtn" type="button">뒤로</button>
           <button id="togglePropertyPanelBtn" type="button">속성 패널</button>
           <label class="toolbar-check">
+            <input id="bandToggle" type="checkbox" checked>
+            Band
+          </label>
+          <label class="toolbar-check">
             <input id="snapToggle" type="checkbox" checked>
             Snap
           </label>
@@ -43,10 +47,23 @@
         <button class="tool-button" draggable="true" data-type="dataField">Data Field</button>
         <button class="tool-button" draggable="true" data-type="rectangle">Rectangle</button>
         <button class="tool-button" draggable="true" data-type="table">Table</button>
+        <button class="tool-button" draggable="true" data-type="chart">Chart</button>
         <button class="tool-button" draggable="true" data-type="line">Line</button>
         <button class="tool-button" draggable="true" data-type="image">Image</button>
         <button class="tool-button" draggable="true" data-type="dateTime">Date / Time</button>
         <button class="tool-button" draggable="true" data-type="pageNumber">Page Number</button>
+
+        <h2>샘플</h2>
+        <div id="sampleList" class="sample-list">
+          <select id="sampleSelect" class="sample-select">
+            <option value="blank">빈 리포트 - 기본 A4</option>
+            <option value="evidence">증적 리포트 - 표지형 요약</option>
+            <option value="table">테이블 리포트 - 증적 목록</option>
+            <option value="chart">차트 리포트 - 금액 분석</option>
+            <option value="band">밴드 반복 리포트 - 상세 명세</option>
+          </select>
+          <button id="loadSampleTemplateBtn" class="sample-load-button" type="button">샘플 적용</button>
+        </div>
 
         <h2>데이터</h2>
         <textarea id="sampleDataInput" spellcheck="false"></textarea>
@@ -87,6 +104,7 @@
 
     <script src="./js/utils.js"></script>
     <script src="./js/core.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="./js/components.js"></script>
     <script src="./js/viewer.js"></script>
     <script src="./js/designer.js"></script>

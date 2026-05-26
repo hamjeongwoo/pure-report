@@ -338,3 +338,139 @@ $env:NODE_PATH='C:\Users\thinkbookg2\.cache\codex-runtimes\codex-primary-runtime
 ```
 
 스크립트는 내부 정적 서버를 `127.0.0.1:4187`에 잠시 띄우고, 설치된 Chrome을 headless 모드로 사용한다.
+
+## 19. Variables 사용하기
+
+`variables`는 리포트 렌더링 전에 데이터 JSON을 기준으로 계산되는 값이다. 데이터 JSON에 직접 들어 있는 값은 아니며, 템플릿 JSON의 `variables` 정의를 보고 `BindingEngine`이 계산한 뒤 `${variables.이름}` 형태로 사용할 수 있다.
+
+대표적인 사용 목적은 다음과 같다.
+
+- 전체 금액 합계 표시
+- 전체 row 개수 표시
+- 평균 금액 표시
+- summary band에 전체 요약값 출력
+- title이나 footer 영역에 계산된 지표 출력
+
+### 19.1 기본 구조
+
+템플릿 JSON에 `variables` 객체를 추가한다.
+
+```json
+{
+  "variables": {
+    "totalAmount": {
+      "type": "sum",
+      "expression": "${items[].amount}"
+    },
+    "itemCount": {
+      "type": "count",
+      "expression": "${items[]}"
+    },
+    "averageAmount": {
+      "type": "avg",
+      "expression": "${items[].amount}"
+    }
+  }
+}
+```
+
+위 설정은 다음 의미를 가진다.
+
+| 이름 | 계산 방식 | 설명 |
+|---|---|---|
+| `totalAmount` | `sum` | `items[].amount` 값을 모두 더한다. |
+| `itemCount` | `count` | `items[]` 배열의 row 개수를 센다. |
+| `averageAmount` | `avg` | `items[].amount` 값의 평균을 계산한다. |
+
+### 19.2 컴포넌트에서 바인딩하기
+
+계산된 variable은 Data Field 컴포넌트에서 일반 데이터 필드처럼 사용할 수 있다.
+
+```json
+{
+  "type": "dataField",
+  "binding": {
+    "expression": "${variables.totalAmount}",
+    "format": "number"
+  }
+}
+```
+
+Text 컴포넌트 안에서도 사용할 수 있다.
+
+```json
+{
+  "type": "text",
+  "props": {
+    "text": "총 ${variables.itemCount}건 / 합계 ${variables.totalAmount}"
+  }
+}
+```
+
+### 19.3 계산 흐름
+
+Viewer와 Designer는 렌더링 전에 variables를 계산한다.
+
+```text
+data JSON
+  items[].amount
+        ↓
+template.variables.totalAmount 정의
+        ↓
+BindingEngine.calculateVariables()
+        ↓
+bindingEngine.variables.totalAmount
+        ↓
+${variables.totalAmount} 출력
+```
+
+내부적으로는 다음과 같은 컨텍스트가 만들어진다.
+
+```js
+{
+  ...data,
+  ...rowData,
+  parameters: this.parameters,
+  variables: this.variables
+}
+```
+
+그래서 `${customer.name}`처럼 일반 데이터에 접근할 수 있고, `${variables.totalAmount}`처럼 계산된 값에도 접근할 수 있다.
+
+### 19.4 지원하는 계산 타입
+
+현재 지원하는 `type`은 다음과 같다.
+
+- `sum`: 배열 값의 합계
+- `count`: 배열 값의 개수
+- `avg`: 배열 숫자 값의 평균
+
+### 19.5 Band와 함께 사용하기
+
+`variables`는 특히 `summary` band에서 유용하다.
+
+- `detail` band: `${productName}`, `${amount}`처럼 현재 row 값을 출력
+- `summary` band: `${variables.totalAmount}`, `${variables.itemCount}`처럼 전체 계산값 출력
+- `pageFooter` band: 페이지 번호나 고정 문구 출력
+
+예시:
+
+```json
+{
+  "id": "cmp-summary-total",
+  "type": "dataField",
+  "bandId": "band-summary",
+  "binding": {
+    "expression": "${variables.totalAmount}",
+    "format": "number"
+  }
+}
+```
+
+### 19.6 주의사항
+
+- `variables`는 원본 data JSON을 수정하지 않는다.
+- `variables` 이름은 `${variables.totalAmount}`처럼 반드시 `variables.` 접두어로 접근한다.
+- `sum`, `avg`는 숫자로 변환 가능한 값을 기준으로 계산한다.
+- 값이 없거나 숫자로 변환할 수 없으면 `0`으로 계산될 수 있다.
+- detail row 안에서는 row 값이 우선 병합되지만, variables는 항상 `variables` 객체 아래에 있으므로 이름 충돌을 피할 수 있다.

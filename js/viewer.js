@@ -65,6 +65,7 @@ class ReportRenderer {
   }
 
   hasBandComponents(template) {
+    if (template.settings?.useBands === false) return false;
     return template.components.some((component) => component.bandId);
   }
 

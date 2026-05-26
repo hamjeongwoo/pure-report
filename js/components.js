@@ -421,12 +421,121 @@ class TableComponent extends BaseComponent {
   }
 }
 
+class ChartComponent extends BaseComponent {
+  static createDefault(options = {}) {
+    return BaseComponent.baseDefault("chart", {
+      width: 420,
+      height: 260,
+      name: "Chart",
+      binding: { expression: options.expression || "${items[]}" },
+      props: {
+        chartType: "bar",
+        labelField: "productName",
+        valueField: "amount",
+        title: "Chart",
+        manualLabels: "A,B,C",
+        manualValues: "10,20,30"
+      },
+      style: { border: "1px solid #cbd5e1", backgroundColor: "#ffffff", padding: 8 },
+      ...options
+    });
+  }
+
+  render(bindingEngine, rowData = null) {
+    const wrapper = this.createElement("report-chart-wrapper");
+    wrapper.style.display = "block";
+
+    const canvas = DomUtil.create("canvas", {
+      className: "report-chart"
+    });
+    wrapper.appendChild(canvas);
+
+    if (!window.Chart) {
+      this.setTextContent(wrapper, "Chart.js CDN 로드 후 차트가 표시됩니다.");
+      return wrapper;
+    }
+
+    const config = this.createChartConfig(bindingEngine, rowData);
+    window.requestAnimationFrame(() => {
+      if (!canvas.isConnected) return;
+      new window.Chart(canvas, config);
+    });
+    return wrapper;
+  }
+
+  createChartConfig(bindingEngine, rowData) {
+    const labels = [];
+    const values = [];
+    const rows = bindingEngine ? bindingEngine.resolveExpression(this.data.binding.expression, rowData) : [];
+    const safeRows = Array.isArray(rows) ? rows : [];
+
+    if (safeRows.length > 0 && bindingEngine) {
+      safeRows.forEach((row) => {
+        labels.push(String(bindingEngine.resolvePath(bindingEngine.createContext(row), this.data.props.labelField || "")));
+        values.push(NumberUtil.toNumber(bindingEngine.resolvePath(bindingEngine.createContext(row), this.data.props.valueField || ""), 0));
+      });
+    } else {
+      labels.push(...this.parseList(this.data.props.manualLabels));
+      values.push(...this.parseList(this.data.props.manualValues).map((value) => NumberUtil.toNumber(value, 0)));
+    }
+
+    return {
+      type: this.data.props.chartType || "bar",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: this.data.props.title || "Chart",
+            data: values,
+            backgroundColor: this.getPalette(labels.length, 0.45),
+            borderColor: this.getPalette(labels.length, 1),
+            borderWidth: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true
+          },
+          title: {
+            display: Boolean(this.data.props.title),
+            text: this.data.props.title || ""
+          }
+        }
+      }
+    };
+  }
+
+  parseList(value) {
+    return String(value || "")
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  getPalette(count, alpha) {
+    const colors = [
+      `rgba(37, 99, 235, ${alpha})`,
+      `rgba(22, 163, 74, ${alpha})`,
+      `rgba(245, 158, 11, ${alpha})`,
+      `rgba(220, 38, 38, ${alpha})`,
+      `rgba(124, 58, 237, ${alpha})`,
+      `rgba(8, 145, 178, ${alpha})`
+    ];
+    return Array.from({ length: Math.max(count, 1) }, (_, index) => colors[index % colors.length]);
+  }
+}
+
 class ComponentBootstrap {
   static registerDefaults(registry) {
     registry.register("text", TextComponent);
     registry.register("dataField", DataFieldComponent);
     registry.register("rectangle", RectangleComponent);
     registry.register("table", TableComponent);
+    registry.register("chart", ChartComponent);
     registry.register("line", LineComponent);
     registry.register("image", ImageComponent);
     registry.register("dateTime", DateTimeComponent);
@@ -439,6 +548,7 @@ window.TextComponent = TextComponent;
 window.DataFieldComponent = DataFieldComponent;
 window.RectangleComponent = RectangleComponent;
 window.TableComponent = TableComponent;
+window.ChartComponent = ChartComponent;
 window.LineComponent = LineComponent;
 window.ImageComponent = ImageComponent;
 window.DateTimeComponent = DateTimeComponent;

@@ -167,6 +167,12 @@ textarea {
   display: block;
 }
 
+.report-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .home {
   max-width: 720px;
   margin: 120px auto;

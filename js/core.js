@@ -16,6 +16,9 @@ class ReportModel {
         height: pageSize.height,
         margin: { top: 40, right: 40, bottom: 40, left: 40 }
       },
+      settings: {
+        useBands: true
+      },
       bands: [
         { id: "band-title", type: "title", height: 120 },
         { id: "band-page-header", type: "pageHeader", height: 70 },
@@ -37,6 +40,7 @@ class ReportModel {
       ...base,
       ...template,
       page: { ...base.page, ...(template.page || {}) },
+      settings: { ...base.settings, ...(template.settings || {}) },
       bands: Array.isArray(template.bands) && template.bands.length > 0 ? template.bands : base.bands,
       components: Array.isArray(template.components) ? template.components : [],
       parameters: { ...base.parameters, ...(template.parameters || {}) },
